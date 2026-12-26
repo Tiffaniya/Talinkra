@@ -1,0 +1,16 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Job Unavailable — Talinkra{% endblock %}
+{% block page_heading %}Job Unavailable{% endblock %}
+{% block page_subheading %}{{ job.title }} at {{ job.company.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-5 text-center">
+    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+        <i class="bi bi-exclamation-circle"></i>
+    </div>
+    <h2 class="h5 mb-2">Applications Closed</h2>
+    <p class="small text-muted mb-4">{{ reason }}</p>
+    <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-primary">Browse Active Jobs</a>
+</div>
+{% endblock %}

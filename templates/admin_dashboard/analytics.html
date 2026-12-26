@@ -1,0 +1,216 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Analytics — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Platform Analytics{% endblock %}
+{% block page_subheading %}Interactive database analytics with date-range filtering across users, jobs, applications, and verification.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Date Range Filter Bar -->
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <div class="d-flex flex-column flex-xl-row align-items-xl-end justify-content-between gap-3">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'admin_dashboard:analytics' %}?range=7d" class="btn-tl btn-tl-sm {% if analytics.range_key == '7d' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Last 7 Days</a>
+            <a href="{% url 'admin_dashboard:analytics' %}?range=30d" class="btn-tl btn-tl-sm {% if analytics.range_key == '30d' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Last 30 Days</a>
+            <a href="{% url 'admin_dashboard:analytics' %}?range=90d" class="btn-tl btn-tl-sm {% if analytics.range_key == '90d' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Last 90 Days</a>
+            <a href="{% url 'admin_dashboard:analytics' %}?range=12m" class="btn-tl btn-tl-sm {% if analytics.range_key == '12m' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Last 12 Months</a>
+        </div>
+
+        <form method="get" action="{% url 'admin_dashboard:analytics' %}" class="row g-2 align-items-end">
+            <input type="hidden" name="range" value="custom">
+            <div class="col-auto">
+                <label for="id_start_date" class="form-label small fw-semibold mb-1">From</label>
+                <input type="date" id="id_start_date" name="start_date" value="{{ analytics.start_date }}" class="form-control tl-input form-control-sm">
+            </div>
+            <div class="col-auto">
+                <label for="id_end_date" class="form-label small fw-semibold mb-1">To</label>
+                <input type="date" id="id_end_date" name="end_date" value="{{ analytics.end_date }}" class="form-control tl-input form-control-sm">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn-tl btn-tl-navy btn-tl-sm">Apply Range</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="row g-3 mt-2 pt-3 border-top">
+        <div class="col-6 col-md-3">
+            <div class="small text-muted">Registrations in Range</div>
+            <div class="h4 mb-0 text-navy">{{ analytics.summary_kpis.users_in_range }}</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="small text-muted">Jobs Posted in Range</div>
+            <div class="h4 mb-0 text-navy">{{ analytics.summary_kpis.jobs_in_range }}</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="small text-muted">Applications in Range</div>
+            <div class="h4 mb-0 text-navy">{{ analytics.summary_kpis.apps_in_range }}</div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="small text-muted">Reports in Range</div>
+            <div class="h4 mb-0 text-navy">{{ analytics.summary_kpis.reports_in_range }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- 8 Interactive Chart.js Charts + 9th Recent Platform Activity Panel -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">1. User Registration Growth</h2>
+            <div class="tl-chart-wrap"><canvas id="chartUserGrowth"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">2. Candidate vs Employer Distribution</h2>
+            <div class="tl-chart-wrap"><canvas id="chartRoleDistribution"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">3. Job Posting Trends</h2>
+            <div class="tl-chart-wrap"><canvas id="chartJobTrends"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">4. Application Trends</h2>
+            <div class="tl-chart-wrap"><canvas id="chartAppTrends"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-4" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">5. Application Status Distribution</h2>
+            <div class="tl-chart-wrap"><canvas id="chartAppStatus"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">6. Company Verification Status</h2>
+            <div class="tl-chart-wrap"><canvas id="chartCompanyVerification"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-4" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">7. Active vs Inactive Jobs</h2>
+            <div class="tl-chart-wrap"><canvas id="chartActiveJobs"></canvas></div>
+        </div>
+    </div>
+
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <h2 class="h6 mb-3">8. Top Job Categories</h2>
+            <div class="tl-chart-wrap"><canvas id="chartTopCategories"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 mb-0">9. Recent Platform Activity</h2>
+                <a href="{% url 'admin_dashboard:settings' %}" class="tl-text-link small">Full audit log</a>
+            </div>
+            {% if analytics.recent_audit_logs %}
+                <div class="d-flex flex-column gap-2">
+                    {% for log in analytics.recent_audit_logs %}
+                        <div class="p-2 rounded-3 border bg-light-subtle d-flex justify-content-between align-items-start gap-2">
+                            <div class="small">
+                                <strong class="text-navy">{{ log.get_action_type_display }}</strong> &middot; {{ log.target_repr }}
+                                <div class="text-muted" style="font-size: 0.78rem;">
+                                    by {{ log.actor.username|default:"system" }}
+                                    {% if log.details %} &middot; {{ log.details|truncatechars:70 }}{% endif %}
+                                </div>
+                            </div>
+                            <span class="small text-muted flex-shrink-0" style="font-size: 0.74rem;">{{ log.created_at|timesince }} ago</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No administrative audit activity recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{{ analytics.charts|json_script:"talinkra-analytics-data" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+<script>
+(() => {
+    const rawEl = document.getElementById('talinkra-analytics-data');
+    if (!rawEl || typeof window.Chart === 'undefined') return;
+    const data = JSON.parse(rawEl.textContent);
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Chart.defaults.font.family = "'Fira Sans', sans-serif";
+    Chart.defaults.color = '#4E5D73';
+    Chart.defaults.animation = prefersReducedMotion ? false : { duration: 650 };
+
+    const palette = ['#246BFD', '#19B78A', '#142B45', '#F59E0B', '#6366F1', '#EF4444', '#64748B', '#0EA5E9'];
+
+    const lineChart = (id, series, label, color) => {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: series.labels.length ? series.labels : ['No data in range'],
+                datasets: [{
+                    label,
+                    data: series.values.length ? series.values : [0],
+                    borderColor: color,
+                    backgroundColor: color + '20',
+                    fill: true,
+                    tension: 0.32,
+                    borderWidth: 2.5,
+                    pointRadius: 3.5
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+        });
+    };
+
+    const doughnutChart = (id, series) => {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: series.labels.length ? series.labels : ['No records'],
+                datasets: [{ data: series.values.length ? series.values : [1], backgroundColor: palette }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+        });
+    };
+
+    const barChart = (id, series, label, horizontal = false) => {
+        const ctx = document.getElementById(id);
+        if (!ctx) return;
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: series.labels.length ? series.labels : ['No data'],
+                datasets: [{ label, data: series.values.length ? series.values : [0], backgroundColor: '#246BFD', borderRadius: 6 }]
+            },
+            options: {
+                indexAxis: horizontal ? 'y' : 'x',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { beginAtZero: true, ticks: { precision: 0 } } }
+            }
+        });
+    };
+
+    lineChart('chartUserGrowth', data.user_growth, 'New Registrations', '#246BFD');
+    doughnutChart('chartRoleDistribution', data.role_distribution);
+    barChart('chartJobTrends', data.job_trends, 'Jobs Posted');
+    lineChart('chartAppTrends', data.application_trends, 'Applications Submitted', '#19B78A');
+    doughnutChart('chartAppStatus', data.application_statuses);
+    doughnutChart('chartCompanyVerification', data.company_verification);
+    doughnutChart('chartActiveJobs', data.active_vs_inactive_jobs);
+    barChart('chartTopCategories', data.top_categories, 'Jobs', true);
+})();
+</script>
+{% endblock %}

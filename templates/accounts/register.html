@@ -1,0 +1,308 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create Account — Talinkra{% endblock %}
+{% block meta_description %}Register on Talinkra as a job seeker candidate or hiring employer to access opportunities and connect with teams.{% endblock %}
+
+{% block content %}
+<section class="tl-auth-section">
+    <div class="container">
+        <div class="tl-auth-shell tl-card overflow-hidden" data-tl-auth-enter>
+            <div class="row g-0">
+                <!-- Left Branded Value Panel -->
+                <div class="col-lg-5 tl-auth-aside d-flex flex-column justify-content-between p-4 p-md-5">
+                    <div class="tl-auth-aside-glow tl-auth-aside-glow--blue" aria-hidden="true"></div>
+                    <div class="tl-auth-aside-glow tl-auth-aside-glow--teal" aria-hidden="true"></div>
+
+                    <div class="position-relative">
+                        <span class="tl-auth-badge mb-3">
+                            <span class="tl-eyebrow-dot" aria-hidden="true"></span>
+                            Join Talinkra
+                        </span>
+                        <h1 class="tl-auth-aside-title mb-3">Built for ambitious candidates and growing teams.</h1>
+                        <p class="tl-auth-aside-copy mb-4">
+                            Choose whether you are registering as a job seeker or an employer. Public registration is dedicated strictly to Candidate and Employer accounts.
+                        </p>
+
+                        <div class="tl-role-summary-box mb-3">
+                            <div class="d-flex align-items-center gap-2 mb-1 fw-semibold text-white">
+                                <i class="bi bi-person-check text-info" aria-hidden="true"></i>
+                                <span>For Candidates</span>
+                            </div>
+                            <p class="small mb-0 text-white-50">
+                                Create your profile, explore active roles, and manage your job applications from one workspace.
+                            </p>
+                        </div>
+
+                        <div class="tl-role-summary-box">
+                            <div class="d-flex align-items-center gap-2 mb-1 fw-semibold text-white">
+                                <i class="bi bi-building-check text-success" aria-hidden="true"></i>
+                                <span>For Employers</span>
+                            </div>
+                            <p class="small mb-0 text-white-50">
+                                Register your organization, showcase your company profile, and connect with qualified talent.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="tl-auth-aside-footer position-relative pt-4 mt-4">
+                        <p class="small mb-0 text-white-50">
+                            Already registered on Talinkra?
+                            <a href="{% url 'accounts:login' %}" class="text-white fw-semibold text-decoration-underline ms-1">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Registration Panel -->
+                <div class="col-lg-7 p-4 p-md-5 bg-white">
+                    <div class="tl-auth-form-wrap mx-auto">
+                        <div class="text-center mb-4">
+                            <div class="mb-3">
+                                {% include 'components/brand_logo.html' with logo_variant='auth' %}
+                            </div>
+                            <span class="tl-eyebrow tl-eyebrow--teal mb-2">Get Started</span>
+                            <h2 class="h3 mb-1">Create Your Talinkra Account</h2>
+                            <p class="text-muted mb-0">First choose how you plan to use Talinkra.</p>
+                        </div>
+
+                        <!-- Two Registration Options -->
+                        <div class="row g-2 mb-4" role="tablist" aria-label="Account registration type" data-tl-role-selector>
+                            <div class="col-sm-6">
+                                <a href="{% url 'accounts:register' %}?role=candidate"
+                                   role="tab"
+                                   aria-selected="{% if selected_role == 'candidate' %}true{% else %}false{% endif %}"
+                                   aria-controls="candidate-register-panel"
+                                   data-tl-role-tab="candidate"
+                                   class="tl-role-option {% if selected_role == 'candidate' %}is-active{% endif %}">
+                                    <span class="tl-role-option-icon">
+                                        <i class="bi bi-person-badge" aria-hidden="true"></i>
+                                    </span>
+                                    <span>
+                                        <strong class="d-block">Register as Candidate</strong>
+                                        <small>Find jobs &amp; track applications</small>
+                                    </span>
+                                </a>
+                            </div>
+                            <div class="col-sm-6">
+                                <a href="{% url 'accounts:register' %}?role=employer"
+                                   role="tab"
+                                   aria-selected="{% if selected_role == 'employer' %}true{% else %}false{% endif %}"
+                                   aria-controls="employer-register-panel"
+                                   data-tl-role-tab="employer"
+                                   class="tl-role-option {% if selected_role == 'employer' %}is-active{% endif %}">
+                                    <span class="tl-role-option-icon tl-role-option-icon--teal">
+                                        <i class="bi bi-buildings" aria-hidden="true"></i>
+                                    </span>
+                                    <span>
+                                        <strong class="d-block">Register as Employer</strong>
+                                        <small>Build company &amp; hire talent</small>
+                                    </span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Candidate Registration Form -->
+                        <div id="candidate-register-panel"
+                             role="tabpanel"
+                             data-tl-role-panel="candidate"
+                             {% if selected_role != 'candidate' %}hidden{% endif %}>
+                            {% if candidate_form.non_field_errors %}
+                                <div class="alert alert-danger tl-form-alert mb-3" role="alert">
+                                    {% for error in candidate_form.non_field_errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'accounts:register' %}?role=candidate" novalidate>
+                                {% csrf_token %}
+                                <input type="hidden" name="account_type" value="candidate">
+
+                                <div class="mb-3">
+                                    <label for="{{ candidate_form.full_name.id_for_label }}" class="form-label tl-form-label">
+                                        {{ candidate_form.full_name.label }} <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    {{ candidate_form.full_name }}
+                                    {% if candidate_form.full_name.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in candidate_form.full_name.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ candidate_form.email.id_for_label }}" class="form-label tl-form-label">
+                                        {{ candidate_form.email.label }} <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    {{ candidate_form.email }}
+                                    {% if candidate_form.email.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in candidate_form.email.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ candidate_form.phone_number.id_for_label }}" class="form-label tl-form-label">
+                                        {{ candidate_form.phone_number.label }}
+                                    </label>
+                                    {{ candidate_form.phone_number }}
+                                    {% if candidate_form.phone_number.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in candidate_form.phone_number.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {% include 'accounts/partials/password_field.html' with field=candidate_form.password1 %}
+                                {% include 'accounts/partials/password_field.html' with field=candidate_form.password2 %}
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        {{ candidate_form.accept_terms }}
+                                        <label class="form-check-label small text-muted" for="{{ candidate_form.accept_terms.id_for_label }}">
+                                            I agree to the
+                                            <a href="{% url 'core:terms' %}" target="_blank" rel="noopener noreferrer">Terms and Conditions</a>
+                                            and
+                                            <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                                        </label>
+                                    </div>
+                                    {% if candidate_form.accept_terms.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in candidate_form.accept_terms.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <button type="submit" class="btn-tl btn-tl-primary w-100 tl-auth-submit">
+                                    <span>Register as Candidate</span>
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Employer Registration Form -->
+                        <div id="employer-register-panel"
+                             role="tabpanel"
+                             data-tl-role-panel="employer"
+                             {% if selected_role != 'employer' %}hidden{% endif %}>
+                            {% if employer_form.non_field_errors %}
+                                <div class="alert alert-danger tl-form-alert mb-3" role="alert">
+                                    {% for error in employer_form.non_field_errors %}
+                                        <div>{{ error }}</div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <form method="post" action="{% url 'accounts:register' %}?role=employer" novalidate>
+                                {% csrf_token %}
+                                <input type="hidden" name="account_type" value="employer">
+
+                                <div class="mb-3">
+                                    <label for="{{ employer_form.contact_name.id_for_label }}" class="form-label tl-form-label">
+                                        {{ employer_form.contact_name.label }} <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    {{ employer_form.contact_name }}
+                                    {% if employer_form.contact_name.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in employer_form.contact_name.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ employer_form.email.id_for_label }}" class="form-label tl-form-label">
+                                        {{ employer_form.email.label }} <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    {{ employer_form.email }}
+                                    {% if employer_form.email.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in employer_form.email.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ employer_form.company_name.id_for_label }}" class="form-label tl-form-label">
+                                        {{ employer_form.company_name.label }} <span class="text-danger" aria-hidden="true">*</span>
+                                    </label>
+                                    {{ employer_form.company_name }}
+                                    {% if employer_form.company_name.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in employer_form.company_name.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ employer_form.phone_number.id_for_label }}" class="form-label tl-form-label">
+                                        {{ employer_form.phone_number.label }}
+                                    </label>
+                                    {{ employer_form.phone_number }}
+                                    {% if employer_form.phone_number.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in employer_form.phone_number.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                {% include 'accounts/partials/password_field.html' with field=employer_form.password1 %}
+                                {% include 'accounts/partials/password_field.html' with field=employer_form.password2 %}
+
+                                <div class="mb-4">
+                                    <div class="form-check">
+                                        {{ employer_form.accept_terms }}
+                                        <label class="form-check-label small text-muted" for="{{ employer_form.accept_terms.id_for_label }}">
+                                            I agree to the
+                                            <a href="{% url 'core:terms' %}" target="_blank" rel="noopener noreferrer">Terms and Conditions</a>
+                                            and
+                                            <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+                                        </label>
+                                    </div>
+                                    {% if employer_form.accept_terms.errors %}
+                                        <div class="tl-field-error" role="alert">
+                                            {% for error in employer_form.accept_terms.errors %}
+                                                <div><i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <button type="submit" class="btn-tl btn-tl-primary w-100 tl-auth-submit">
+                                    <span>Register as Employer</span>
+                                    <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <p class="small text-muted text-center mt-4 mb-0">
+                            Already have an account?
+                            <a href="{% url 'accounts:login' %}" class="tl-text-link">Sign In</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

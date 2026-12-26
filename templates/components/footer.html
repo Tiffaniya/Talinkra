@@ -1,0 +1,90 @@
+{% load static %}
+<footer class="tl-footer">
+    <div class="container">
+        <div class="row g-4 g-lg-5">
+            <!-- Brand Summary -->
+            <div class="col-lg-4 col-md-6">
+                {% include 'components/brand_logo.html' with logo_variant='footer' logo_surface='dark' logo_class='mb-3' %}
+                <p class="tl-footer-tagline mb-2">Where Talent Meets Opportunity.</p>
+                <p class="tl-footer-description mb-4">
+                    Connecting job seekers with employers through a transparent, modern recruitment experience.
+                </p>
+                <!-- Social Media Links -->
+                <div class="d-flex align-items-center gap-2" aria-label="Talinkra social media">
+                    <a href="https://www.linkedin.com" target="_blank" rel="noopener noreferrer" class="tl-social-link" aria-label="Talinkra on LinkedIn">
+                        <i class="bi bi-linkedin" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="tl-social-link" aria-label="Talinkra on X">
+                        <i class="bi bi-twitter-x" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="tl-social-link" aria-label="Talinkra on GitHub">
+                        <i class="bi bi-github" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Explore -->
+            <div class="col-lg-2 col-md-6 col-6">
+                <h2 class="tl-footer-heading">Platform</h2>
+                <ul class="tl-footer-links">
+                    <li><a href="{% url 'jobs:list' %}">Explore Jobs</a></li>
+                    <li><a href="{% url 'companies:list' %}">Browse Companies</a></li>
+                    {% if user.is_authenticated %}
+                        <li><a href="{% url 'accounts:dashboard' %}">My Dashboard</a></li>
+                    {% else %}
+                        <li><a href="{% url 'accounts:register' %}">Get Started</a></li>
+                        <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <!-- Company & Legal -->
+            <div class="col-lg-3 col-md-6 col-6">
+                <h2 class="tl-footer-heading">Company &amp; Legal</h2>
+                <ul class="tl-footer-links">
+                    <li><a href="{% url 'core:about' %}">About Us</a></li>
+                    <li><a href="{% url 'core:faq' %}">FAQ</a></li>
+                    <li><a href="{% url 'core:privacy' %}">Privacy Policy</a></li>
+                    <li><a href="{% url 'core:terms' %}">Terms and Conditions</a></li>
+                </ul>
+            </div>
+
+            <!-- Contact Details -->
+            <div class="col-lg-3 col-md-6">
+                <h2 class="tl-footer-heading">Contact Details</h2>
+                <ul class="tl-footer-links">
+                    <li>
+                        <a href="mailto:support@talinkra.com" class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-envelope" aria-hidden="true"></i>
+                            <span>support@talinkra.com</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'core:contact' %}" class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                            <span>Contact Support Page</span>
+                        </a>
+                    </li>
+                    <li class="tl-footer-contact-note">
+                        <span class="d-inline-flex align-items-center gap-2">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                            <span>Remote-first Recruitment SaaS</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tl-footer-divider d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+            <p class="tl-footer-legal mb-0">
+                &copy; {% now "Y" %} Talinkra. Where Talent Meets Opportunity.
+            </p>
+            <div class="tl-footer-legal d-flex flex-wrap gap-3">
+                <a href="{% url 'core:faq' %}">FAQ</a>
+                <a href="{% url 'core:privacy' %}">Privacy Policy</a>
+                <a href="{% url 'core:terms' %}">Terms &amp; Conditions</a>
+                <a href="{% url 'core:contact' %}">Contact</a>
+            </div>
+        </div>
+    </div>
+</footer>

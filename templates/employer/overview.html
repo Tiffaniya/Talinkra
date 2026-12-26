@@ -1,0 +1,310 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Employer Dashboard — Talinkra{% endblock %}
+{% block page_heading %}{% if company %}{{ company.name }}{% else %}Employer Dashboard{% endif %}{% endblock %}
+{% block page_subheading %}Live hiring overview for {{ employer_display_name }}.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Company Workspace Summary Card -->
+<section class="tl-card p-4 mb-4" data-tl-dash-card>
+    {% if company %}
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+            <div class="d-flex align-items-center gap-3 min-w-0">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}"
+                         alt="{{ company.name }} logo"
+                         class="tl-logo-box tl-logo-box--img"
+                         width="64"
+                         height="64">
+                {% else %}
+                    <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram" style="width: 64px; height: 64px; font-size: 1.2rem;" aria-hidden="true">
+                        {{ company.initials }}
+                    </div>
+                {% endif %}
+                <div class="min-w-0">
+                    <span class="tl-eyebrow tl-eyebrow--teal mb-1">
+                        <span class="tl-eyebrow-dot" aria-hidden="true"></span>
+                        Verified Owner Workspace
+                    </span>
+                    <h2 class="h4 mb-1 text-truncate">{{ company.name }}</h2>
+                    <p class="small text-muted mb-0 text-truncate">
+                        {{ company.industry|default:"Industry not specified" }}
+                        {% if company.location %} &middot; {{ company.location }}{% endif %}
+                        {% if company.company_size %} &middot; {{ company.get_company_size_display }}{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                <a href="{% url 'employer:job_create' %}" class="btn-tl btn-tl-primary btn-tl-sm">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Post New Job</span>
+                </a>
+                <a href="{% url 'employer_company:detail' %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                    <i class="bi bi-building-gear" aria-hidden="true"></i>
+                    <span>Edit Company Profile</span>
+                </a>
+                <a href="{% url 'employer_company:logo' %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                    <i class="bi bi-image" aria-hidden="true"></i>
+                    <span>{% if company.logo %}Update Logo{% else %}Upload Logo{% endif %}</span>
+                </a>
+                <a href="{{ company.get_absolute_url }}" class="btn-tl btn-tl-outline btn-tl-sm">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                    <span>Public Profile</span>
+                </a>
+            </div>
+        </div>
+    {% else %}
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+            <div>
+                <span class="tl-eyebrow mb-2">Company Setup Required</span>
+                <h2 class="h4 mb-1">Welcome, {{ employer_display_name }}</h2>
+                <p class="small text-muted mb-0">
+                    Register your company profile to unlock job postings, company branding, and applicant management.
+                </p>
+            </div>
+            <a href="{% url 'employer_company:register' %}" class="btn-tl btn-tl-primary flex-shrink-0">
+                <i class="bi bi-building-add" aria-hidden="true"></i>
+                <span>Register Your Company</span>
+            </a>
+        </div>
+    {% endif %}
+</section>
+
+<!-- Live Database KPI Statistics -->
+<section class="row g-3 g-md-4 mb-4" aria-label="Employer hiring statistics">
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Total Jobs</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ total_jobs_count }}">{{ total_jobs_count }}</div>
+                <div class="small text-muted mt-1">{{ active_jobs_count }} active</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--navy" aria-hidden="true">
+                <i class="bi bi-briefcase-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Total Applications</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ total_applications_count }}">{{ total_applications_count }}</div>
+                <div class="small text-muted mt-1">{{ new_applications_count }} new</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--blue" aria-hidden="true">
+                <i class="bi bi-file-earmark-person-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-2">
+            <div>
+                <div class="small text-muted mb-1">Under Review</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ under_review_count }}">{{ under_review_count }}</div>
+                <div class="small text-muted mt-1">In review</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--amber" aria-hidden="true">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-2" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-2">
+            <div>
+                <div class="small text-muted mb-1">Shortlisted</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ shortlisted_count }}">{{ shortlisted_count }}</div>
+                <div class="small text-muted mt-1">Top picks</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--teal" aria-hidden="true">
+                <i class="bi bi-star-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-8 col-xl-2" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-2">
+            <div>
+                <div class="small text-muted mb-1">Decisions</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ accepted_count }}">{{ accepted_count }}</div>
+                <div class="small text-muted mt-1">Accepted &middot; {{ rejected_count }} rejected</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--teal" aria-hidden="true">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Job Postings & Recent Applications -->
+<div class="row g-4">
+    <!-- Prepared Job Management Workspace Section -->
+    <section id="recent-jobs-section" class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-0">Recent Job Postings</h2>
+                    <p class="small text-muted mb-0">Latest roles published under your company.</p>
+                </div>
+                {% if company %}
+                    <a href="{% url 'employer:jobs' %}" class="tl-text-link small">Manage all jobs</a>
+                {% endif %}
+            </div>
+
+            {% if recent_jobs %}
+                <!-- Desktop Table -->
+                <div class="table-responsive d-none d-sm-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th class="text-end">Posted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in recent_jobs %}
+                                <tr>
+                                    <td>
+                                        {% if job.is_open_for_applications %}
+                                            <a href="{{ job.get_absolute_url }}" class="fw-semibold text-decoration-none">
+                                                {{ job.title }}
+                                            </a>
+                                        {% else %}
+                                            <span class="fw-semibold">{{ job.title }}</span>
+                                        {% endif %}
+                                        <div class="small text-muted">{{ job.location_display }}</div>
+                                    </td>
+                                    <td class="small">{{ job.get_employment_type_display }}</td>
+                                    <td>
+                                        <span class="tl-status-badge tl-status--{{ job.status }}">
+                                            {{ job.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end small text-muted">{{ job.created_at|date:"M j, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Cards -->
+                <div class="d-sm-none d-flex flex-column gap-2">
+                    {% for job in recent_jobs %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                                <span class="fw-semibold small">{{ job.title }}</span>
+                                <span class="tl-status-badge tl-status--{{ job.status }}">
+                                    {{ job.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="small text-muted">
+                                {{ job.get_employment_type_display }} &middot; {{ job.location_display }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 my-auto">
+                    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <h3 class="h6 mb-1">No job postings yet</h3>
+                    <p class="small text-muted mb-3">
+                        {% if company %}
+                            Create your first job listing to start attracting qualified candidates.
+                        {% else %}
+                            Register your company first so your upcoming job postings are linked to your organization.
+                        {% endif %}
+                    </p>
+                    {% if company %}
+                        <a href="{% url 'employer:job_create' %}" class="btn-tl btn-tl-primary btn-tl-sm">Create Job</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Application Management Workspace Section -->
+    <section id="recent-applications-section" class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-0">Recent Applications</h2>
+                    <p class="small text-muted mb-0">Candidates who applied to your company openings.</p>
+                </div>
+                {% if company %}
+                    <a href="{% url 'employer:applications' %}" class="tl-text-link small">Manage all applications</a>
+                {% endif %}
+            </div>
+
+            {% if recent_applications %}
+                <!-- Desktop Table -->
+                <div class="table-responsive d-none d-sm-block">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-end">Applied</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                                <tr>
+                                    <td class="fw-semibold small">
+                                        <a href="{% url 'employer:application_detail' app.pk %}" class="text-decoration-none">
+                                            {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                        </a>
+                                    </td>
+                                    <td class="small text-muted">{{ app.job.title }}</td>
+                                    <td>
+                                        <span class="tl-status-badge tl-status--{{ app.status }}">
+                                            {{ app.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end small text-muted">{{ app.created_at|date:"M j, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Cards -->
+                <div class="d-sm-none d-flex flex-column gap-2">
+                    {% for app in recent_applications %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                                <a href="{% url 'employer:application_detail' app.pk %}" class="fw-semibold small text-decoration-none">
+                                    {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                </a>
+                                <span class="tl-status-badge tl-status--{{ app.status }}">
+                                    {{ app.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="small text-muted">
+                                {{ app.job.title }} &middot; {{ app.created_at|date:"M j, Y" }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 my-auto">
+                    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-inbox"></i>
+                    </div>
+                    <h3 class="h6 mb-1">No applications received yet</h3>
+                    <p class="small text-muted mb-0">
+                        Real candidate applications to your company jobs will appear here automatically.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

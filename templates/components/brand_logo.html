@@ -1,0 +1,12 @@
+{% load static %}
+{% url 'core:home' as default_logo_url %}
+<a href="{{ logo_url|default:default_logo_url }}"
+   {% if logo_id %}id="{{ logo_id }}"{% endif %}
+   class="brand-logo{% if logo_variant %} brand-logo--{{ logo_variant }}{% endif %}{% if logo_surface == 'dark' %} brand-logo--on-dark{% endif %}{% if logo_class %} {{ logo_class }}{% endif %}"
+   aria-label="{{ logo_aria_label|default:'Talinkra Home' }}">
+    <img src="{% static 'images/branding/talinkra-logo.png' %}"
+         alt="Talinkra"
+         width="1024"
+         height="682"
+         class="brand-logo-image">
+</a>

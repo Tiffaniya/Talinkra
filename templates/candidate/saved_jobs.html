@@ -1,0 +1,89 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Saved Jobs — Talinkra{% endblock %}
+{% block page_heading %}Saved Jobs{% endblock %}
+{% block page_subheading %}Jobs you have bookmarked to review and apply for later.{% endblock %}
+
+{% block dashboard_content %}
+{% if saved_entries %}
+    <div class="row g-4">
+        {% for entry in saved_entries %}
+            <div class="col-md-6 col-xl-4" data-tl-dash-card>
+                <article class="tl-card tl-card--interactive h-100 d-flex flex-column p-4">
+                    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+                        <div class="d-flex align-items-center gap-3 min-w-0">
+                            {% if entry.job.company.logo %}
+                                <img src="{{ entry.job.company.logo.url }}" alt="{{ entry.job.company.name }}" class="tl-logo-box tl-logo-box--img" width="48" height="48">
+                            {% else %}
+                                <div class="tl-logo-box tl-logo-box--monogram" aria-hidden="true">{{ entry.job.company.initials }}</div>
+                            {% endif %}
+                            <div class="min-w-0">
+                                <p class="tl-company-name mb-0 text-truncate">{{ entry.job.company.name }}</p>
+                                <p class="tl-job-meta-sub mb-0 text-truncate">
+                                    <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ entry.job.location_display }}
+                                </p>
+                            </div>
+                        </div>
+                        <form method="post" action="{% url 'candidate:toggle_save_job' entry.job.slug %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{% url 'candidate:saved_jobs' %}">
+                            <button type="submit"
+                                    class="btn-tl btn-tl-outline btn-tl-sm text-danger"
+                                    title="Remove from saved jobs"
+                                    aria-label="Remove {{ entry.job.title }} from saved jobs">
+                                <i class="bi bi-bookmark-x" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <h2 class="h5 tl-job-title mb-2">
+                        {% if entry.job.is_active %}
+                            <a href="{% url 'candidate:job_detail' entry.job.slug %}" class="text-decoration-none">
+                                {{ entry.job.title }}
+                            </a>
+                        {% else %}
+                            {{ entry.job.title }}
+                        {% endif %}
+                    </h2>
+
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="tl-badge tl-badge--neutral">{{ entry.job.get_employment_type_display }}</span>
+                        <span class="tl-badge tl-badge--blue">{{ entry.job.get_experience_level_display }}</span>
+                        {% if not entry.job.is_active %}
+                            <span class="tl-status-badge tl-status--closed">Closed</span>
+                        {% elif entry.job.pk in applied_job_ids %}
+                            <span class="tl-badge tl-badge--teal">Applied</span>
+                        {% endif %}
+                    </div>
+
+                    {% if entry.job.salary_display %}
+                        <div class="tl-salary-pill mb-3">
+                            <i class="bi bi-cash-stack me-1" aria-hidden="true"></i>{{ entry.job.salary_display }}
+                        </div>
+                    {% endif %}
+
+                    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+                        <span class="small text-muted">Saved {{ entry.created_at|date:"M j, Y" }}</span>
+                        {% if entry.job.is_active %}
+                            <a href="{% url 'candidate:job_detail' entry.job.slug %}" class="btn-tl btn-tl-primary btn-tl-sm">
+                                {% if entry.job.pk in applied_job_ids %}View Details{% else %}View &amp; Apply{% endif %}
+                            </a>
+                        {% endif %}
+                    </div>
+                </article>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="tl-card p-5 text-center">
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-bookmark-heart"></i>
+        </div>
+        <h2 class="h5 mb-2">No saved jobs yet</h2>
+        <p class="small text-muted mb-4">
+            Bookmark interesting positions while browsing so you can review and apply anytime.
+        </p>
+        <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-primary">Find Jobs</a>
+    </div>
+{% endif %}
+{% endblock %}

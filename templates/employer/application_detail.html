@@ -1,0 +1,250 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Review Application — {{ application.applicant.get_full_name|default:application.applicant.username }} — Talinkra{% endblock %}
+{% block page_heading %}Application Review{% endblock %}
+{% block page_subheading %}{{ application.job.title }} &middot; Submitted {{ application.created_at|date:"M j, Y" }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3">
+    <a href="{% url 'employer:applications' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Applications</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Left Column: Candidate Profile, Resume, Cover Letter, Skills, Education, Experience -->
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    {% if applicant_candidate_profile.profile_photo %}
+                        <img src="{{ applicant_candidate_profile.profile_photo.url }}"
+                             alt="{{ application.applicant.get_full_name|default:application.applicant.username }}"
+                             class="tl-avatar tl-avatar--lg"
+                             width="72"
+                             height="72">
+                    {% else %}
+                        <span class="tl-avatar-monogram tl-avatar-monogram--lg" aria-hidden="true">
+                            {{ application.applicant.first_name|slice:":1"|upper }}{{ application.applicant.last_name|slice:":1"|upper }}
+                        </span>
+                    {% endif %}
+                    <div>
+                        <h2 class="h4 mb-1">{{ application.applicant.get_full_name|default:application.applicant.username }}</h2>
+                        <p class="small text-muted mb-1">
+                            {{ applicant_candidate_profile.headline|default:"Candidate Profile" }}
+                        </p>
+                        <div class="small text-muted">
+                            <i class="bi bi-envelope me-1" aria-hidden="true"></i>{{ application.applicant.email }}
+                            {% if applicant_profile and applicant_profile.phone_number %}
+                                &middot; <i class="bi bi-telephone ms-2 me-1" aria-hidden="true"></i>{{ applicant_profile.phone_number }}
+                            {% endif %}
+                            {% if applicant_candidate_profile.location %}
+                                &middot; <i class="bi bi-geo-alt ms-2 me-1" aria-hidden="true"></i>{{ applicant_candidate_profile.location }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <span class="tl-status-badge tl-status--{{ application.status }}">
+                    {{ application.get_status_display }}
+                </span>
+            </div>
+
+            {% if applicant_candidate_profile.linkedin_url or applicant_candidate_profile.portfolio_url or applicant_candidate_profile.github_url %}
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% if applicant_candidate_profile.linkedin_url %}
+                        <a href="{{ applicant_candidate_profile.linkedin_url }}" target="_blank" rel="noopener noreferrer" class="btn-tl btn-tl-outline btn-tl-sm">
+                            LinkedIn <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if applicant_candidate_profile.portfolio_url %}
+                        <a href="{{ applicant_candidate_profile.portfolio_url }}" target="_blank" rel="noopener noreferrer" class="btn-tl btn-tl-outline btn-tl-sm">
+                            Portfolio <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                    {% if applicant_candidate_profile.github_url %}
+                        <a href="{{ applicant_candidate_profile.github_url }}" target="_blank" rel="noopener noreferrer" class="btn-tl btn-tl-outline btn-tl-sm">
+                            GitHub <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if applicant_candidate_profile.about %}
+                <h3 class="h6 mb-2">Professional Summary</h3>
+                <div class="small text-body mb-4">{{ applicant_candidate_profile.about|linebreaks }}</div>
+            {% endif %}
+
+            <h3 class="h6 mb-2">Submitted Resume</h3>
+            {% if application.resume %}
+                <div class="p-3 rounded-3 border bg-light-subtle d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
+                    <div class="d-flex align-items-center gap-2 min-w-0">
+                        <i class="bi bi-file-earmark-pdf-fill text-primary fs-4" aria-hidden="true"></i>
+                        <span class="small fw-semibold text-truncate">
+                            {{ application.resume_original_name|default:"Submitted_Resume.pdf" }}
+                        </span>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'employer:application_resume' application.pk %}" target="_blank" rel="noopener" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-eye" aria-hidden="true"></i>
+                            <span>View PDF</span>
+                        </a>
+                        <a href="{% url 'employer:application_resume' application.pk %}?download=1" class="btn-tl btn-tl-primary btn-tl-sm">
+                            <i class="bi bi-download" aria-hidden="true"></i>
+                            <span>Download</span>
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-4">No PDF resume was attached to this application.</p>
+            {% endif %}
+
+            <h3 class="h6 mb-2">Cover Letter</h3>
+            {% if application.cover_letter %}
+                <div class="p-3 rounded-3 border bg-light-subtle small mb-0">{{ application.cover_letter|linebreaks }}</div>
+            {% else %}
+                <p class="small text-muted mb-0">No cover letter was submitted.</p>
+            {% endif %}
+        </div>
+
+        <!-- Candidate Skills, Experience & Education -->
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h3 class="h6 mb-3">Skills ({{ applicant_skills|length }})</h3>
+            {% if applicant_skills %}
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    {% for skill in applicant_skills %}
+                        <span class="tl-badge tl-badge--neutral">{{ skill.name }} &middot; {{ skill.get_proficiency_display }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-4">No skills listed.</p>
+            {% endif %}
+
+            <h3 class="h6 mb-3">Work Experience ({{ applicant_experiences|length }})</h3>
+            {% if applicant_experiences %}
+                <div class="d-flex flex-column gap-3 mb-4">
+                    {% for exp in applicant_experiences %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="fw-semibold small">{{ exp.job_title }} &middot; {{ exp.company_name }}</div>
+                            <div class="small text-muted mb-1">
+                                {{ exp.get_employment_type_display }} &middot;
+                                {{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                            </div>
+                            {% if exp.responsibilities %}
+                                <div class="small text-body mb-1"><strong>Responsibilities:</strong> {{ exp.responsibilities|linebreaksbr }}</div>
+                            {% endif %}
+                            {% if exp.description %}
+                                <div class="small text-muted">{{ exp.description|linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-4">No work experience listed.</p>
+            {% endif %}
+
+            <h3 class="h6 mb-3">Education ({{ applicant_educations|length }})</h3>
+            {% if applicant_educations %}
+                <div class="d-flex flex-column gap-2">
+                    {% for edu in applicant_educations %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="fw-semibold small">{{ edu.qualification }} in {{ edu.field_of_study }}</div>
+                            <div class="small text-muted">
+                                {{ edu.institution }} &middot; {{ edu.start_year }}–{% if edu.end_year %}{{ edu.end_year }}{% else %}Present{% endif %}
+                                {% if edu.grade %} &middot; Grade: {{ edu.grade }}{% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No education records listed.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right Column: Job Info, Hiring Decision Actions, Status History -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
+                <h2 class="h6 mb-0">Hiring Decision</h2>
+                {% if application.status != 'withdrawn' %}
+                    <a href="{% url 'employer:application_message' application.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                        <span>Message</span>
+                    </a>
+                {% endif %}
+            </div>
+            <p class="small text-muted mb-3">
+                Applied for <strong>{{ application.job.title }}</strong> ({{ application.job.location_display }}).
+            </p>
+
+            {% if available_actions %}
+                <form method="post" action="{% url 'employer:application_status' application.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_decision_note" class="form-label tl-form-label">Decision Note (Optional)</label>
+                        <textarea id="id_decision_note"
+                                  name="note"
+                                  rows="2"
+                                  class="form-control tl-input"
+                                  placeholder="Optional internal/history note for this status update..."></textarea>
+                    </div>
+                    <div class="d-grid gap-2">
+                        {% for action in available_actions %}
+                            <button type="submit"
+                                    name="status"
+                                    value="{{ action.status }}"
+                                    class="btn-tl {{ action.btn_class }}">
+                                <i class="bi {{ action.icon }}" aria-hidden="true"></i>
+                                <span>{{ action.label }}</span>
+                            </button>
+                        {% endfor %}
+                    </div>
+                </form>
+            {% else %}
+                <div class="alert alert-secondary small mb-0">
+                    This application is currently <strong>{{ application.get_status_display }}</strong> and cannot be modified further.
+                    {% if application.withdrawn_at %}
+                        <div class="mt-1">Withdrawn on {{ application.withdrawn_at|date:"M j, Y, g:i A" }}.</div>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h6 mb-3">Status History</h2>
+            {% if status_history %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in status_history %}
+                        <div class="pb-2 border-bottom">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="tl-status-badge tl-status--{{ item.new_status }}">
+                                    {{ item.get_new_status_display }}
+                                </span>
+                                <span class="small text-muted" style="font-size: 0.74rem;">
+                                    {{ item.created_at|date:"M j, Y, g:i A" }}
+                                </span>
+                            </div>
+                            <div class="small text-muted">
+                                {% if item.previous_status %}
+                                    From {{ item.get_previous_status_display }}
+                                {% else %}
+                                    Initial submission
+                                {% endif %}
+                                {% if item.changed_by %}
+                                    by {{ item.changed_by.get_full_name|default:item.changed_by.username }}
+                                {% endif %}
+                            </div>
+                            {% if item.note %}
+                                <div class="small text-body mt-1">{{ item.note }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No status history recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

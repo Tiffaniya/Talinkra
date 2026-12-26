@@ -1,0 +1,91 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Admin Notifications — Talinkra{% endblock %}
+{% block page_heading %}Notifications &amp; Announcements{% endblock %}
+{% block page_subheading %}Monitor system alerts and broadcast platform announcements to candidates and employers.{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-1">Broadcast Platform Announcement</h2>
+            <p class="small text-muted mb-3">Send an in-app notification to active users across the platform.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="{{ announcement_form.audience.id_for_label }}" class="form-label tl-form-label">Audience</label>
+                    {{ announcement_form.audience }}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ announcement_form.title.id_for_label }}" class="form-label tl-form-label">Headline</label>
+                    {{ announcement_form.title }}
+                    {% for error in announcement_form.title.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ announcement_form.message.id_for_label }}" class="form-label tl-form-label">Message</label>
+                    {{ announcement_form.message }}
+                    {% for error in announcement_form.message.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ announcement_form.action_url.id_for_label }}" class="form-label tl-form-label">Action Link (Optional)</label>
+                    {{ announcement_form.action_url }}
+                    {% for error in announcement_form.action_url.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                </div>
+                <button type="submit" class="btn-tl btn-tl-primary w-100">
+                    <i class="bi bi-megaphone" aria-hidden="true"></i>
+                    <span>Send Announcement</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tl-card p-3 p-md-4 mb-3" data-tl-dash-card>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'admin_dashboard:notifications' %}" class="btn-tl btn-tl-sm {% if filter_mode == 'all' and not selected_category %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">All ({{ total_notifications_count }})</a>
+                    <a href="{% url 'admin_dashboard:notifications' %}?filter=unread" class="btn-tl btn-tl-sm {% if filter_mode == 'unread' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Unread ({{ unread_notifications_count }})</a>
+                </div>
+                {% if unread_notifications_count %}
+                    <form method="post" action="{% url 'admin_dashboard:notifications_read_all' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm">Mark All Read</button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if notifications %}
+            <div class="d-flex flex-column gap-3 mb-4">
+                {% for notif in notifications %}
+                    <article class="tl-notif-item {% if not notif.is_read %}is-unread{% endif %}" data-tl-dash-card>
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <div>
+                                <span class="tl-badge {{ notif.type_badge_class }} me-1">{{ notif.get_category_display }}</span>
+                                <strong class="small">{{ notif.title }}</strong>
+                            </div>
+                            <span class="small text-muted">{{ notif.created_at|timesince }} ago</span>
+                        </div>
+                        <p class="small text-muted mb-2">{{ notif.message }}</p>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if notif.action_url %}
+                                <a href="{{ notif.action_url }}" class="btn-tl btn-tl-outline btn-tl-sm">Open</a>
+                            {% endif %}
+                            {% if not notif.is_read %}
+                                <form method="post" action="{% url 'admin_dashboard:notification_read' notif.pk %}" class="ms-auto">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn-tl btn-tl-ghost btn-tl-sm">Mark Read</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="tl-card p-5 text-center">No admin notifications yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

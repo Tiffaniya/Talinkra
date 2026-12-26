@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ company.name }} — Talinkra{% endblock %}
+{% block meta_description %}Learn about {{ company.name }} ({{ company.industry }}) and view open jobs on Talinkra.{% endblock %}
+
+{% block content %}
+<section class="tl-section">
+    <div class="container">
+        <div class="mb-4">
+            <a href="{% url 'companies:list' %}" class="tl-text-link d-inline-flex align-items-center gap-2 text-decoration-none">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i>
+                <span>Back to Companies</span>
+            </a>
+        </div>
+
+        <div class="tl-card p-4 p-md-5 mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name }} logo" class="tl-logo-box tl-logo-box--img" width="64" height="64">
+                {% else %}
+                    <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram" aria-hidden="true">{{ company.initials }}</div>
+                {% endif %}
+                <div>
+                    <h1 class="h2 mb-1">{{ company.name }}</h1>
+                    <p class="text-muted mb-0">
+                        {{ company.industry|default:"Industry not specified" }}
+                        {% if company.location %} &middot; {{ company.location }}{% endif %}
+                        {% if company.company_size %} &middot; {{ company.get_company_size_display }}{% endif %}
+                        {% if company.founded_year %} &middot; Founded {{ company.founded_year }}{% endif %}
+                    </p>
+                </div>
+            </div>
+            {% if company.description %}
+                <p class="mb-3">{{ company.description|linebreaksbr }}</p>
+            {% endif %}
+            {% if company.website %}
+                <a href="{{ company.website }}" target="_blank" rel="noopener noreferrer" class="btn-tl btn-tl-outline btn-tl-sm">
+                    Visit Website <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                </a>
+            {% endif %}
+        </div>
+
+        <h2 class="h4 mb-3">Open Positions at {{ company.name }}</h2>
+        {% if open_jobs %}
+            <div class="row g-4">
+                {% for job in open_jobs %}
+                    <div class="col-md-6 col-lg-4">
+                        {% include 'components/job_card.html' with job=job %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% url 'jobs:list' as jobs_url %}
+            {% include 'components/empty_state.html' with icon='bi-briefcase' title='No active openings right now' description='This company has no open roles published at the moment.' cta_url=jobs_url cta_label='Explore Other Jobs' %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

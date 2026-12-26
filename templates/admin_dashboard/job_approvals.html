@@ -1,0 +1,78 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Job Approvals — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Job Approvals Queue{% endblock %}
+{% block page_subheading %}Review pending or correction-requested job postings before they appear publicly.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_dashboard:job_approvals' %}?status=queue" class="btn-tl btn-tl-sm {% if selected_status == 'queue' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Pending &amp; Corrections</a>
+        {% for val, label in moderation_choices %}
+            <a href="{% url 'admin_dashboard:job_approvals' %}?status={{ val }}" class="btn-tl btn-tl-sm {% if selected_status == val %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">{{ label }}</a>
+        {% endfor %}
+        <a href="{% url 'admin_dashboard:job_approvals' %}?status=all" class="btn-tl btn-tl-sm {% if selected_status == 'all' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">All</a>
+    </div>
+</div>
+
+{% if jobs %}
+    <div class="d-flex flex-column gap-3 mb-4">
+        {% for job in jobs %}
+            <div class="tl-card p-4" data-tl-dash-card>
+                <div class="row g-3 align-items-center">
+                    <div class="col-lg-6">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="tl-status-badge tl-status--{{ job.moderation_status }}">{{ job.get_moderation_status_display }}</span>
+                            <span class="tl-status-badge tl-status--{{ job.status }}">{{ job.get_status_display }}</span>
+                        </div>
+                        <h2 class="h5 mb-1">
+                            <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="text-decoration-none">{{ job.title }}</a>
+                        </h2>
+                        <div class="small text-muted mb-2">
+                            <strong>{{ job.company.name }}</strong> &middot; {{ job.location_display }} &middot; {{ job.get_employment_type_display }}
+                        </div>
+                        <p class="small text-muted mb-0">{{ job.description|truncatewords:24 }}</p>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <form method="post" action="{% url 'admin_dashboard:job_moderate' job.pk %}" class="row g-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <div class="col-md-6">
+                                <input type="text" name="moderation_notes" value="{{ job.moderation_notes }}" class="form-control tl-input" placeholder="Notes / correction instructions">
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="rejection_reason" value="{{ job.rejection_reason }}" class="form-control tl-input" placeholder="Rejection reason (if rejecting)">
+                            </div>
+                            <div class="col-12 d-flex flex-wrap gap-2">
+                                <button type="submit" name="action" value="approve" class="btn-tl btn-tl-teal btn-tl-sm">Approve</button>
+                                <button type="submit" name="action" value="request_correction" class="btn-tl btn-tl-outline btn-tl-sm">Request Corrections</button>
+                                <button type="submit" name="action" value="reject" class="btn-tl btn-tl-danger btn-tl-sm">Reject</button>
+                                <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="btn-tl btn-tl-ghost btn-tl-sm ms-auto">Full Details</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Job approvals pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No jobs in this approval queue.</div>
+{% endif %}
+{% endblock %}

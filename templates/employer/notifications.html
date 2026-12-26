@@ -1,0 +1,154 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Notifications — Employer Dashboard — Talinkra{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+{% block page_subheading %}Alerts when candidates apply or withdraw applications for your openings.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-dash-card>
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a href="{% url 'employer:notifications' %}"
+               class="btn-tl btn-tl-sm {% if filter_mode == 'all' and not selected_category %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">
+                All ({{ total_notifications_count }})
+            </a>
+            <a href="{% url 'employer:notifications' %}?filter=unread"
+               class="btn-tl btn-tl-sm {% if filter_mode == 'unread' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">
+                Unread ({{ unread_notifications_count }})
+            </a>
+            {% for cat_val, cat_label in categories %}
+                <a href="{% url 'employer:notifications' %}?category={{ cat_val }}"
+                   class="btn-tl btn-tl-sm {% if selected_category == cat_val %}btn-tl-navy{% else %}btn-tl-outline{% endif %}">
+                    {{ cat_label }}
+                </a>
+            {% endfor %}
+        </div>
+
+        {% if unread_notifications_count %}
+            <form method="post" action="{% url 'employer:notifications_read_all' %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm">
+                    <i class="bi bi-check2-all" aria-hidden="true"></i>
+                    <span>Mark All as Read</span>
+                </button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if notifications %}
+    <div class="d-flex flex-column gap-3 mb-4">
+        {% for notif in notifications %}
+            <article class="tl-notif-item {% if not notif.is_read %}is-unread{% endif %}" data-tl-dash-card>
+                <div class="d-flex flex-column flex-md-row align-items-md-start justify-content-between gap-2 mb-2">
+                    <div class="d-flex align-items-start gap-2 min-w-0">
+                        <span class="tl-badge {{ notif.type_badge_class }} flex-shrink-0" aria-hidden="true">
+                            <i class="bi {{ notif.type_icon }}"></i>
+                        </span>
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <h2 class="h6 mb-0">{{ notif.title }}</h2>
+                                {% if not notif.is_read %}
+                                    <span class="tl-badge tl-badge--blue">Unread</span>
+                                {% else %}
+                                    <span class="tl-badge tl-badge--navy">Read</span>
+                                {% endif %}
+                            </div>
+                            <span class="small text-muted d-block mt-1">{{ notif.get_notification_type_display }}</span>
+                        </div>
+                    </div>
+                    <time datetime="{{ notif.created_at|date:'c' }}" class="small text-muted flex-shrink-0">
+                        {{ notif.created_at|date:"M j, Y, g:i A" }} &middot; {{ notif.created_at|timesince }} ago
+                    </time>
+                </div>
+
+                <p class="small text-muted mb-3">{{ notif.message }}</p>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    {% if notif.action_url %}
+                        <a href="{{ notif.action_url }}" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-arrow-up-right-square" aria-hidden="true"></i>
+                            <span>Open</span>
+                        </a>
+                    {% endif %}
+                    {% if notif.related_application %}
+                        <a href="{% url 'employer:application_detail' notif.related_application.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-person-lines-fill" aria-hidden="true"></i>
+                            <span>Review Application</span>
+                        </a>
+                    {% endif %}
+                    {% if notif.related_job %}
+                        <a href="{% url 'employer:job_edit' notif.related_job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-briefcase" aria-hidden="true"></i>
+                            <span>Manage Job</span>
+                        </a>
+                    {% endif %}
+                    {% if not notif.related_application and not notif.related_job %}
+                        <a href="{% url 'employer:dashboard' %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                            <span>Go to Dashboard</span>
+                        </a>
+                    {% endif %}
+
+                    {% if not notif.is_read %}
+                        <form method="post" action="{% url 'employer:notification_read' notif.pk %}" class="ms-sm-auto">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn-tl btn-tl-ghost btn-tl-sm">
+                                <i class="bi bi-check2" aria-hidden="true"></i>
+                                <span>Mark as Read</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Employer notifications pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center" data-tl-dash-card>
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-bell-slash"></i>
+        </div>
+        <h2 class="h5 mb-2">
+            {% if filter_mode == 'unread' %}No unread notifications{% else %}No notifications yet{% endif %}
+        </h2>
+        <p class="small text-muted mb-3">
+            {% if filter_mode == 'unread' %}
+                You have reviewed all unread alerts in your inbox.
+            {% else %}
+                Notifications appear here when candidates submit or withdraw applications for your company's jobs.
+            {% endif %}
+        </p>
+        <a href="{% url 'employer:applications' %}" class="btn-tl btn-tl-outline btn-tl-sm">View Applications</a>
+    </div>
+{% endif %}
+{% endblock %}

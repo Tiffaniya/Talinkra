@@ -1,0 +1,45 @@
+<article class="tl-card tl-card--interactive tl-company-card h-100 d-flex flex-column p-4" data-company-id="{{ company.pk }}" data-tl-tilt>
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            {% if company.logo %}
+                <img src="{{ company.logo.url }}"
+                     alt="{{ company.name }} logo"
+                     class="tl-logo-box tl-logo-box--img"
+                     width="52"
+                     height="52"
+                     loading="lazy">
+            {% else %}
+                <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram" aria-hidden="true">
+                    {{ company.initials }}
+                </div>
+            {% endif %}
+            <div class="min-w-0">
+                <h3 class="h5 mb-1 text-truncate">{{ company.name }}</h3>
+                <p class="small text-muted mb-0 text-truncate">{{ company.industry|default:"Industry not specified" }}</p>
+            </div>
+        </div>
+        {% if company.is_verified %}
+            <span class="tl-badge tl-badge--teal" title="Verified employer">
+                <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+            </span>
+        {% endif %}
+    </div>
+
+    <div class="tl-company-meta d-flex flex-column gap-2 mb-4">
+        <div class="d-flex align-items-center gap-2 small text-muted">
+            <i class="bi bi-geo-alt text-primary" aria-hidden="true"></i>
+            <span>{{ company.location|default:"Location not specified" }}</span>
+        </div>
+        <div class="d-flex align-items-center gap-2 small fw-medium">
+            <i class="bi bi-briefcase text-success" aria-hidden="true"></i>
+            <span>{{ company.active_jobs_count }} open position{{ company.active_jobs_count|pluralize }}</span>
+        </div>
+    </div>
+
+    <div class="mt-auto pt-3 border-top">
+        <a href="{{ company.get_absolute_url }}" class="tl-text-link d-inline-flex align-items-center gap-2">
+            <span>View Company Profile</span>
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</article>

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Privacy Policy — Talinkra{% endblock %}
+{% block meta_description %}Understand how Talinkra collects, stores, and protects candidate profiles, resumes, company records, and application data.{% endblock %}
+
+{% block content %}
+<section class="tl-page-header">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 820px;">
+            <span class="tl-eyebrow mb-2">Legal &amp; Privacy</span>
+            <h1 class="h2 mb-2">Privacy Policy</h1>
+            <p class="small text-muted mb-0">Applies to candidate, employer, and visitor accounts on Talinkra.</p>
+        </div>
+    </div>
+</section>
+
+<section class="tl-section pt-4">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 820px;">
+
+            <div class="tl-card p-4 p-md-5 d-flex flex-column gap-4">
+                <section>
+                    <h2 class="h5 mb-2">1. Information We Collect</h2>
+                    <p class="small text-muted mb-0">
+                        When you register on Talinkra, we store your account credentials (with salted password hashes managed by Django authentication), role selection (Candidate or Employer), profile details, and any optional skills, education, work experience, company descriptions, or contact messages you submit.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">2. Private Resume Storage &amp; Access</h2>
+                    <p class="small text-muted mb-0">
+                        Uploaded PDF resumes are validated for file signature and size, stored in protected private storage rather than public media URLs, and shared only with you and the employer whose published job you apply to. Replacing your profile resume later does not alter the immutable snapshot attached to past applications.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">3. How Your Application Data Is Shared</h2>
+                    <p class="small text-muted mb-0">
+                        Candidate profiles are private by default and are not listed in public directories. Only when you submit an application to a specific job listing does the owning company gain access to your application details, cover letter, and submitted PDF resume.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">4. Sessions, Security &amp; Cookies</h2>
+                    <p class="small text-muted mb-0">
+                        Talinkra uses strictly necessary session and CSRF protection cookies to keep authentication and form submissions secure. Contact support inquiries submitted through the website are stored in our database solely to respond to your request.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">5. Questions About Privacy</h2>
+                    <p class="small text-muted mb-0">
+                        If you have questions regarding your data or account privacy, contact us at
+                        <a href="mailto:support@talinkra.com" class="fw-semibold text-decoration-none">support@talinkra.com</a>
+                        or via the <a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none">Contact Us</a> page.
+                    </p>
+                </section>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

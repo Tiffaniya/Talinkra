@@ -1,0 +1,160 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}User Management — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+{% block page_subheading %}Manage candidates, employers, account status, and associated companies.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <form method="get" action="{% url 'admin_dashboard:users' %}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="id_user_q" class="form-label tl-form-label">Search Name, Email, or Username</label>
+            <input type="text" id="id_user_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="e.g. alex, northstar.io">
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label for="id_user_role" class="form-label tl-form-label">Role</label>
+            <select id="id_user_role" name="role" class="form-select tl-input">
+                <option value="">All Roles</option>
+                <option value="candidate" {% if selected_role == 'candidate' %}selected{% endif %}>Candidate</option>
+                <option value="employer" {% if selected_role == 'employer' %}selected{% endif %}>Employer</option>
+                <option value="admin" {% if selected_role == 'admin' %}selected{% endif %}>Staff / Superuser</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="id_user_status" class="form-label tl-form-label">Status</label>
+            <select id="id_user_status" name="status" class="form-select tl-input">
+                <option value="">All Statuses</option>
+                <option value="active" {% if selected_status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if selected_status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-tl btn-tl-primary flex-grow-1">Filter</button>
+            {% if has_filters %}
+                <a href="{% url 'admin_dashboard:users' %}" class="btn-tl btn-tl-ghost">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+    <div class="small text-muted mt-3">Showing <strong>{{ total_results }}</strong> user account{{ total_results|pluralize }}.</div>
+</div>
+
+{% if users_page %}
+    <div class="tl-card overflow-hidden d-none d-lg-block mb-4" data-tl-dash-card>
+        <div class="table-responsive">
+            <table class="table tl-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">User</th>
+                        <th>Role</th>
+                        <th>Company</th>
+                        <th>Registered</th>
+                        <th>Account</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users_page %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{% url 'admin_dashboard:user_detail' u.pk %}" class="fw-semibold text-decoration-none d-block">
+                                    {{ u.get_full_name|default:u.username }}
+                                </a>
+                                <span class="small text-muted">@{{ u.username }} &middot; {{ u.email|default:"No email" }}</span>
+                            </td>
+                            <td>
+                                {% if u.is_superuser %}
+                                    <span class="tl-status-badge tl-status--interview">Superuser</span>
+                                {% elif u.profile %}
+                                    <span class="tl-status-badge tl-status--applied">{{ u.profile.get_role_display }}</span>
+                                {% else %}
+                                    <span class="tl-status-badge tl-status--draft">Standard</span>
+                                {% endif %}
+                            </td>
+                            <td class="small">
+                                {% if u.owned_company %}
+                                    <a href="{% url 'admin_dashboard:company_detail' u.owned_company.pk %}" class="text-decoration-none fw-medium">{{ u.owned_company.name }}</a>
+                                {% elif u.profile and u.profile.company %}
+                                    <a href="{% url 'admin_dashboard:company_detail' u.profile.company.pk %}" class="text-decoration-none fw-medium">{{ u.profile.company.name }}</a>
+                                {% else %}
+                                    <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ u.date_joined|date:"M j, Y" }}</td>
+                            <td>
+                                {% if u.is_active %}
+                                    <span class="tl-status-badge tl-status--verified">Active</span>
+                                {% else %}
+                                    <span class="tl-status-badge tl-status--rejected">Deactivated</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'admin_dashboard:user_detail' u.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Inspect</a>
+                                    {% if u.pk != request.user.pk %}
+                                        <form method="post" action="{% url 'admin_dashboard:user_toggle_active' u.pk %}" onsubmit="return confirm('Confirm changing account active status for {{ u.username|escapejs }}?');">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                            <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm {% if u.is_active %}text-danger{% else %}text-success{% endif %}">
+                                                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile / Tablet Cards -->
+    <div class="d-lg-none d-flex flex-column gap-3 mb-4">
+        {% for u in users_page %}
+            <div class="tl-card p-3" data-tl-dash-card>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <a href="{% url 'admin_dashboard:user_detail' u.pk %}" class="fw-semibold text-decoration-none d-block">{{ u.get_full_name|default:u.username }}</a>
+                        <div class="small text-muted">@{{ u.username }} &middot; {{ u.email }}</div>
+                    </div>
+                    <span class="tl-status-badge {% if u.is_active %}tl-status--verified{% else %}tl-status--rejected{% endif %}">
+                        {% if u.is_active %}Active{% else %}Deactivated{% endif %}
+                    </span>
+                </div>
+                <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                    <a href="{% url 'admin_dashboard:user_detail' u.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Inspect</a>
+                    {% if u.pk != request.user.pk %}
+                        <form method="post" action="{% url 'admin_dashboard:user_toggle_active' u.pk %}" onsubmit="return confirm('Confirm changing account active status for {{ u.username|escapejs }}?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm {% if u.is_active %}text-danger{% else %}text-success{% endif %}">
+                                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Users pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No users match your filters.</div>
+{% endif %}
+{% endblock %}

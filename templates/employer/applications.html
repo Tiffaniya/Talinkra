@@ -1,0 +1,195 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Applications — Talinkra{% endblock %}
+{% block page_heading %}Candidate Applications{% endblock %}
+{% block page_subheading %}Review, filter, and manage applications submitted to your company openings.{% endblock %}
+
+{% block dashboard_content %}
+<form method="get" action="{% url 'employer:applications' %}" class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg-4">
+            <label for="id_app_q" class="form-label tl-form-label">Search Candidate or Job</label>
+            <input type="text" id="id_app_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="e.g. Alex, Django, email">
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <label for="id_app_job" class="form-label tl-form-label">Filter by Job</label>
+            <select id="id_app_job" name="job" class="form-select tl-input">
+                <option value="">All Company Jobs</option>
+                {% for job in company_jobs %}
+                    <option value="{{ job.pk }}" {% if selected_job_id == job.pk %}selected{% endif %}>
+                        {{ job.title }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="id_app_status" class="form-label tl-form-label">Status</label>
+            <select id="id_app_status" name="status" class="form-select tl-input">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="id_app_sort" class="form-label tl-form-label">Sort</label>
+            <select id="id_app_sort" name="sort" class="form-select tl-input">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+            </select>
+        </div>
+        <div class="col-lg-1 d-grid">
+            <button type="submit" class="btn-tl btn-tl-primary">Go</button>
+        </div>
+    </div>
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <span class="small text-muted">
+            Showing <strong>{{ total_results }}</strong> application{{ total_results|pluralize }}.
+        </span>
+        {% if has_filters %}
+            <a href="{% url 'employer:applications' %}" class="small text-decoration-none fw-semibold">Clear filters</a>
+        {% endif %}
+    </div>
+</form>
+
+{% if not company %}
+    <div class="tl-card p-5 text-center" data-tl-dash-card>
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-building"></i>
+        </div>
+        <h2 class="h5 mb-2">Register your company first</h2>
+        <p class="small text-muted mb-4">
+            Register your company profile to post jobs and review incoming candidate applications.
+        </p>
+        <a href="{% url 'employer_company:register' %}" class="btn-tl btn-tl-primary">Register Company</a>
+    </div>
+{% elif applications %}
+    <!-- Desktop Table -->
+    <div class="tl-card overflow-hidden d-none d-lg-block mb-4" data-tl-dash-card>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Candidate</th>
+                        <th>Applied Job</th>
+                        <th>Resume</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{% url 'employer:application_detail' app.pk %}" class="fw-semibold text-decoration-none d-block">
+                                    {{ app.applicant.get_full_name|default:app.applicant.username }}
+                                </a>
+                                <span class="small text-muted">
+                                    {% if app.applicant.candidate_profile.headline %}
+                                        {{ app.applicant.candidate_profile.headline }}
+                                    {% else %}
+                                        {{ app.applicant.email }}
+                                    {% endif %}
+                                </span>
+                            </td>
+                            <td class="small">{{ app.job.title }}</td>
+                            <td class="small">
+                                {% if app.resume %}
+                                    <span class="tl-badge tl-badge--teal">PDF Attached</span>
+                                {% else %}
+                                    <span class="text-muted">None</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ app.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                <span class="tl-status-badge tl-status--{{ app.status }}">
+                                    {{ app.get_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'employer:application_detail' app.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                                    View Application
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Mobile / Tablet Cards -->
+    <div class="d-lg-none d-flex flex-column gap-3 mb-4">
+        {% for app in applications %}
+            <div class="tl-card p-3" data-tl-dash-card>
+                <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
+                    <div>
+                        <a href="{% url 'employer:application_detail' app.pk %}" class="fw-semibold text-decoration-none d-block">
+                            {{ app.applicant.get_full_name|default:app.applicant.username }}
+                        </a>
+                        <div class="small text-muted">{{ app.job.title }}</div>
+                    </div>
+                    <span class="tl-status-badge tl-status--{{ app.status }} flex-shrink-0">
+                        {{ app.get_status_display }}
+                    </span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                    <span class="small text-muted">
+                        Applied {{ app.created_at|date:"M j, Y" }}
+                        {% if app.resume %} &middot; PDF{% endif %}
+                    </span>
+                    <a href="{% url 'employer:application_detail' app.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                        View Application
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Employer applications pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center" data-tl-dash-card>
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-inbox"></i>
+        </div>
+        <h2 class="h5 mb-2">No applications found</h2>
+        <p class="small text-muted mb-4">
+            {% if has_filters %}
+                No applications matched your current search or filter criteria.
+            {% else %}
+                Candidate applications to your published openings will appear here.
+            {% endif %}
+        </p>
+        {% if has_filters %}
+            <a href="{% url 'employer:applications' %}" class="btn-tl btn-tl-outline">Clear Filters</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

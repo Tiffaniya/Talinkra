@@ -1,0 +1,210 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Skills &amp; Education — Talinkra{% endblock %}
+{% block page_heading %}Skills &amp; Education{% endblock %}
+{% block page_subheading %}Showcase your technical skills and academic qualifications.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Skills Section -->
+<section class="tl-card p-4 mb-4" data-tl-dash-card>
+    <div class="row g-4">
+        <div class="col-lg-5" data-tl-form-enter>
+            <h2 class="h5 mb-1">Add a Skill</h2>
+            <p class="small text-muted mb-3">
+                Skills help Talinkra recommend matching roles. Duplicate skills are prevented automatically.
+            </p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_skill">
+
+                <div class="mb-3">
+                    <label for="{{ skill_form.name.id_for_label }}" class="form-label tl-form-label">
+                        {{ skill_form.name.label }}
+                    </label>
+                    {{ skill_form.name }}
+                    {% for error in skill_form.name.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ skill_form.proficiency.id_for_label }}" class="form-label tl-form-label">
+                        {{ skill_form.proficiency.label }}
+                    </label>
+                    {{ skill_form.proficiency }}
+                    {% for error in skill_form.proficiency.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-tl btn-tl-primary btn-tl-sm">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add Skill</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <h2 class="h5 mb-3">Your Skills ({{ skills|length }})</h2>
+            {% if skills %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in skills %}
+                        <div class="tl-skill-chip">
+                            <span>{{ skill.name }}</span>
+                            <span class="tl-badge tl-badge--blue">{{ skill.get_proficiency_display }}</span>
+                            <a href="{% url 'candidate:skill_edit' skill.pk %}"
+                               class="text-muted text-decoration-none"
+                               title="Edit {{ skill.name }}"
+                               aria-label="Edit {{ skill.name }}">
+                                <i class="bi bi-pencil" aria-hidden="true"></i>
+                            </a>
+                            <form method="post" action="{% url 'candidate:skill_delete' skill.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-link p-0 text-danger border-0"
+                                        title="Remove {{ skill.name }}"
+                                        aria-label="Remove {{ skill.name }}">
+                                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                                </button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 border rounded-3 bg-light-subtle">
+                    <div class="tl-empty-icon mx-auto mb-2" aria-hidden="true">
+                        <i class="bi bi-tools"></i>
+                    </div>
+                    <p class="small text-muted mb-0">No skills added yet. Add your first skill on the left.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Education Section -->
+<section id="education-section" class="tl-card p-4" data-tl-dash-card>
+    <div class="row g-4">
+        <div class="col-lg-5" data-tl-form-enter>
+            <h2 class="h5 mb-1">Add Education</h2>
+            <p class="small text-muted mb-3">
+                Add degrees, diplomas, certifications, or coursework.
+            </p>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_education">
+
+                <div class="mb-3">
+                    <label for="{{ education_form.qualification.id_for_label }}" class="form-label tl-form-label">
+                        {{ education_form.qualification.label }}
+                    </label>
+                    {{ education_form.qualification }}
+                    {% for error in education_form.qualification.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ education_form.institution.id_for_label }}" class="form-label tl-form-label">
+                        {{ education_form.institution.label }}
+                    </label>
+                    {{ education_form.institution }}
+                    {% for error in education_form.institution.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ education_form.field_of_study.id_for_label }}" class="form-label tl-form-label">
+                        {{ education_form.field_of_study.label }}
+                    </label>
+                    {{ education_form.field_of_study }}
+                    {% for error in education_form.field_of_study.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="{{ education_form.start_year.id_for_label }}" class="form-label tl-form-label">
+                            {{ education_form.start_year.label }}
+                        </label>
+                        {{ education_form.start_year }}
+                        {% for error in education_form.start_year.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-6">
+                        <label for="{{ education_form.end_year.id_for_label }}" class="form-label tl-form-label">
+                            {{ education_form.end_year.label }}
+                        </label>
+                        {{ education_form.end_year }}
+                        {% for error in education_form.end_year.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ education_form.grade.id_for_label }}" class="form-label tl-form-label">
+                        {{ education_form.grade.label }}
+                    </label>
+                    {{ education_form.grade }}
+                    {% for error in education_form.grade.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-tl btn-tl-primary btn-tl-sm">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add Education</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="col-lg-7">
+            <h2 class="h5 mb-3">Education History ({{ educations|length }})</h2>
+            {% if educations %}
+                <div class="d-flex flex-column gap-3">
+                    {% for edu in educations %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-2">
+                                <div>
+                                    <h3 class="h6 mb-1">{{ edu.qualification }}</h3>
+                                    <div class="small fw-semibold text-primary">{{ edu.institution }}</div>
+                                    <div class="small text-muted">
+                                        {{ edu.field_of_study }} &middot; {{ edu.start_year }} – {% if edu.end_year %}{{ edu.end_year }}{% else %}Present{% endif %}
+                                    </div>
+                                    {% if edu.grade %}
+                                        <span class="tl-badge tl-badge--teal mt-2">Grade: {{ edu.grade }}</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex gap-2 flex-shrink-0">
+                                    <a href="{% url 'candidate:education_edit' edu.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                    <form method="post" action="{% url 'candidate:education_delete' edu.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 border rounded-3 bg-light-subtle">
+                    <div class="tl-empty-icon mx-auto mb-2" aria-hidden="true">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <p class="small text-muted mb-0">No education records added yet.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

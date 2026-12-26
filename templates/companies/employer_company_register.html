@@ -1,0 +1,123 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Register Your Company — Talinkra{% endblock %}
+{% block page_heading %}Register Your Company{% endblock %}
+{% block page_subheading %}Create your organization profile to publish jobs and manage candidates.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <a href="{% url 'employer:dashboard' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Dashboard Overview</span>
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="tl-card p-4 p-md-5" data-tl-form-enter>
+            <span class="tl-eyebrow tl-eyebrow--teal mb-2">Employer Onboarding</span>
+            <h2 class="h4 mb-1">Register Your Company</h2>
+            <p class="small text-muted mb-4">
+                Create your organization profile on Talinkra. Company names must be unique and are linked strictly to your employer account.
+            </p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger tl-form-alert mb-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.name.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.name.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% for error in form.name.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.industry.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.industry.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.industry }}
+                        {% for error in form.industry.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.location.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.location.label }} <span class="text-danger">*</span>
+                        </label>
+                        {{ form.location }}
+                        {% for error in form.location.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.website.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.website.label }}
+                        </label>
+                        {{ form.website }}
+                        {% for error in form.website.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.company_size.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.company_size.label }}
+                        </label>
+                        {{ form.company_size }}
+                        {% for error in form.company_size.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.founded_year.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.founded_year.label }}
+                        </label>
+                        {{ form.founded_year }}
+                        {% for error in form.founded_year.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.contact_email.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.contact_email.label }}
+                        </label>
+                        {{ form.contact_email }}
+                        {% for error in form.contact_email.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.description.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.description.label }}
+                        </label>
+                        {{ form.description }}
+                        {% for error in form.description.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex justify-content-end gap-2">
+                    <a href="{% url 'employer:dashboard' %}" class="btn-tl btn-tl-outline">Cancel</a>
+                    <button type="submit" class="btn-tl btn-tl-primary">
+                        <i class="bi bi-building-check" aria-hidden="true"></i>
+                        <span>Register Company</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

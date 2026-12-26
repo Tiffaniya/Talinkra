@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}Find Jobs — Talinkra{% endblock %}
+{% block meta_description %}Search and filter open opportunities by title, skill, company, location, work mode, employment type, experience level, and salary on Talinkra.{% endblock %}
+
+{% block content %}
+<section class="tl-page-header">
+    <div class="container">
+        <span class="tl-eyebrow mb-2">Job Search</span>
+        <h1 class="h2 mb-2">Explore Open Opportunities</h1>
+        <p class="tl-section-subtitle mb-0">
+            Search live published openings by keyword, skills, company, location, work mode, and salary range.
+        </p>
+    </div>
+</section>
+
+<section class="tl-section pt-4">
+    <div class="container">
+
+        <!-- Functional Multi-Filter Search Form -->
+        <form method="get" action="{% url 'jobs:list' %}" class="tl-card p-3 p-md-4 mb-4" data-tl-search-form>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6 col-lg-4">
+                    <label for="id_q" class="form-label small fw-semibold">Job title, skill, or company</label>
+                    <input type="text" id="id_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="e.g. Django, Figma, Northstar">
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label for="id_location" class="form-label small fw-semibold">Location</label>
+                    <input type="text" id="id_location" name="location" value="{{ location }}" class="form-control tl-input" placeholder="e.g. Austin, Remote">
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <label for="id_category" class="form-label small fw-semibold">Category</label>
+                    <select id="id_category" name="category" class="form-select tl-input">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                                {{ cat.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 col-lg-2">
+                    <label for="id_work_mode" class="form-label small fw-semibold">Work Mode</label>
+                    <select id="id_work_mode" name="work_mode" class="form-select tl-input">
+                        <option value="">Any Mode</option>
+                        {% for value, label in work_modes %}
+                            <option value="{{ value }}" {% if selected_work_mode == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-sm-6 col-lg-3">
+                    <label for="id_employment_type" class="form-label small fw-semibold">Employment Type</label>
+                    <select id="id_employment_type" name="employment_type" class="form-select tl-input">
+                        <option value="">All Types</option>
+                        {% for value, label in employment_types %}
+                            <option value="{{ value }}" {% if selected_employment_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label for="id_experience_level" class="form-label small fw-semibold">Experience Level</label>
+                    <select id="id_experience_level" name="experience_level" class="form-select tl-input">
+                        <option value="">All Levels</option>
+                        {% for value, label in experience_levels %}
+                            <option value="{{ value }}" {% if selected_experience_level == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label for="id_salary_min" class="form-label small fw-semibold">Min Salary</label>
+                    <input type="number" id="id_salary_min" name="salary_min" value="{{ salary_min }}" min="0" step="1000" class="form-control tl-input" placeholder="e.g. 60000">
+                </div>
+                <div class="col-6 col-lg-2">
+                    <label for="id_salary_max" class="form-label small fw-semibold">Max Salary</label>
+                    <input type="number" id="id_salary_max" name="salary_max" value="{{ salary_max }}" min="0" step="1000" class="form-control tl-input" placeholder="e.g. 150000">
+                </div>
+                <div class="col-lg-2 d-flex gap-2">
+                    <button type="submit" class="btn-tl btn-tl-primary flex-grow-1">Apply Filters</button>
+                </div>
+            </div>
+
+            <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <span class="small text-muted">
+                    Showing <strong>{{ total_results }}</strong> matching job{{ total_results|pluralize }}
+                    {% if active_category %}in <strong>{{ active_category.name }}</strong>{% endif %}
+                </span>
+                {% if has_filters %}
+                    <a href="{% url 'jobs:list' %}" class="small text-decoration-none fw-semibold">Clear filters</a>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if jobs %}
+            <div class="row g-4 mb-4">
+                {% for job in jobs %}
+                    <div class="col-md-6 col-lg-4">
+                        {% include 'components/job_card.html' with job=job %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav aria-label="Job search pagination">
+                    <ul class="pagination justify-content-center mb-0">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                                    Previous
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                        {% endif %}
+
+                        {% for num in page_obj.paginator.page_range %}
+                            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                                <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">
+                                    {{ num }}
+                                </a>
+                            </li>
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">
+                                    Next
+                                </a>
+                            </li>
+                        {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            {% url 'jobs:list' as reset_url %}
+            {% url 'core:home' as home_url %}
+            {% include 'components/empty_state.html' with icon='bi-search' title='No matching jobs found' description='There are currently no active listings matching your criteria. Try adjusting your search or return later as employers post new roles.' cta_url=reset_url cta_label='Clear Filters' secondary_url=home_url secondary_label='Back to Home' %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

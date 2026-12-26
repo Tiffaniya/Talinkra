@@ -1,0 +1,15 @@
+<div class="tl-empty-state text-center p-4 p-md-5">
+    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+        <i class="bi {{ icon|default:'bi-inbox' }}"></i>
+    </div>
+    <h3 class="h5 mb-2">{{ title }}</h3>
+    <p class="text-muted mx-auto mb-4 tl-empty-desc">{{ description }}</p>
+    {% if cta_url and cta_label %}
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ cta_url }}" class="btn-tl btn-tl-outline">{{ cta_label }}</a>
+            {% if secondary_url and secondary_label %}
+                <a href="{{ secondary_url }}" class="btn-tl btn-tl-primary">{{ secondary_label }}</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>

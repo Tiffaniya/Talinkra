@@ -1,0 +1,159 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}{{ company.name }} — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}{{ company.name }}{% endblock %}
+{% block page_subheading %}Company profile, verification controls, posted jobs, and verification history.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex flex-wrap justify-content-between gap-2">
+    <a href="{% url 'admin_dashboard:companies' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Companies</span>
+    </a>
+    <a href="{{ company.get_absolute_url }}" target="_blank" rel="noopener" class="btn-tl btn-tl-outline btn-tl-sm">
+        <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+        <span>Public Company Page</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    {% if company.logo %}
+                        <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="tl-logo-box tl-logo-box--img" width="56" height="56">
+                    {% else %}
+                        <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram">{{ company.initials }}</div>
+                    {% endif %}
+                    <div>
+                        <h2 class="h4 mb-1">{{ company.name }}</h2>
+                        <div class="small text-muted">{{ company.industry|default:"No industry" }} &middot; {{ company.location|default:"No location" }}</div>
+                    </div>
+                </div>
+                <span class="tl-status-badge tl-status--{{ company.verification_status }}">
+                    {{ company.get_verification_status_display }}
+                </span>
+            </div>
+
+            <dl class="row small mb-0">
+                <dt class="col-sm-4 text-muted">Owner</dt>
+                <dd class="col-sm-8">
+                    {% if company.owner %}
+                        <a href="{% url 'admin_dashboard:user_detail' company.owner.pk %}" class="fw-semibold text-decoration-none">
+                            {{ company.owner.get_full_name|default:company.owner.username }} ({{ company.owner.email }})
+                        </a>
+                    {% else %}Unassigned{% endif %}
+                </dd>
+                <dt class="col-sm-4 text-muted">Contact Email</dt>
+                <dd class="col-sm-8">{{ company.contact_email|default:"—" }}</dd>
+                <dt class="col-sm-4 text-muted">Website</dt>
+                <dd class="col-sm-8">{% if company.website %}<a href="{{ company.website }}" target="_blank" rel="noopener">{{ company.website }}</a>{% else %}—{% endif %}</dd>
+                <dt class="col-sm-4 text-muted">Registration No.</dt>
+                <dd class="col-sm-8">{{ company.registration_number|default:"Not provided" }}</dd>
+                <dt class="col-sm-4 text-muted">Verification Doc</dt>
+                <dd class="col-sm-8">{% if company.verification_document_url %}<a href="{{ company.verification_document_url }}" target="_blank" rel="noopener">{{ company.verification_document_url }}</a>{% else %}Not provided{% endif %}</dd>
+                <dt class="col-sm-4 text-muted">Company Size</dt>
+                <dd class="col-sm-8">{{ company.get_company_size_display|default:"—" }}</dd>
+                <dt class="col-sm-4 text-muted">Last Reviewed</dt>
+                <dd class="col-sm-8">
+                    {% if company.reviewed_at %}
+                        {{ company.reviewed_at|date:"M j, Y, g:i A" }} by {{ company.reviewed_by.username|default:"Admin" }}
+                    {% else %}Not reviewed yet{% endif %}
+                </dd>
+            </dl>
+
+            {% if company.description %}
+                <hr>
+                <h3 class="h6 mb-2">About</h3>
+                <p class="small text-muted mb-0">{{ company.description|linebreaksbr }}</p>
+            {% endif %}
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h5 mb-3">Jobs Posted by {{ company.name }} ({{ company_jobs|length }})</h2>
+            {% if company_jobs %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Job Title</th>
+                                <th>Status</th>
+                                <th>Moderation</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for j in company_jobs %}
+                                <tr>
+                                    <td><a href="{% url 'admin_dashboard:job_detail' j.pk %}" class="fw-semibold text-decoration-none">{{ j.title }}</a></td>
+                                    <td><span class="tl-status-badge tl-status--{{ j.status }}">{{ j.get_status_display }}</span></td>
+                                    <td><span class="tl-status-badge tl-status--{{ j.moderation_status }}">{{ j.get_moderation_status_display }}</span></td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No jobs posted by this company yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-2">Verification Decision</h2>
+            <p class="small text-muted mb-3">Update status, record admin notes or rejection reason, and notify the employer automatically.</p>
+
+            <form method="post" action="{% url 'admin_dashboard:employer_verification_action' company.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                <div class="mb-3">
+                    <label for="id_ver_status" class="form-label tl-form-label">Verification Status</label>
+                    <select id="id_ver_status" name="verification_status" class="form-select tl-input">
+                        {% for val, label in verification_statuses %}
+                            <option value="{{ val }}" {% if company.verification_status == val %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_ver_notes" class="form-label tl-form-label">Admin Notes / Correction Instructions</label>
+                    <textarea id="id_ver_notes" name="verification_notes" rows="3" class="form-control tl-input" placeholder="Internal notes or requested corrections...">{{ company.verification_notes }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_rej_reason" class="form-label tl-form-label">Rejection Reason (Required if Rejected)</label>
+                    <textarea id="id_rej_reason" name="rejection_reason" rows="2" class="form-control tl-input" placeholder="Clear reason shown to employer when rejecting...">{{ company.rejection_reason }}</textarea>
+                </div>
+
+                <button type="submit" class="btn-tl btn-tl-primary w-100">Save Verification Decision</button>
+            </form>
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h6 mb-3">Verification History</h2>
+            {% if verification_history %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in verification_history %}
+                        <div class="pb-2 border-bottom">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="tl-status-badge tl-status--{{ item.new_status }}">{{ item.get_new_status_display }}</span>
+                                <span class="small text-muted" style="font-size: 0.74rem;">{{ item.created_at|date:"M j, Y, g:i A" }}</span>
+                            </div>
+                            <div class="small text-muted">
+                                {% if item.previous_status %}From {{ item.get_previous_status_display }}{% else %}Initial review{% endif %}
+                                {% if item.reviewed_by %} by {{ item.reviewed_by.username }}{% endif %}
+                            </div>
+                            {% if item.reason %}<div class="small text-danger mt-1">Reason: {{ item.reason }}</div>{% endif %}
+                            {% if item.notes %}<div class="small text-body mt-1">{{ item.notes }}</div>{% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No verification history recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Find Jobs — Candidate Dashboard — Talinkra{% endblock %}
+{% block page_heading %}Find Jobs{% endblock %}
+{% block page_subheading %}Search and filter active job opportunities directly from the Talinkra database.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Search & Filter Bar -->
+<form method="get" action="{% url 'candidate:jobs' %}" class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <div class="row g-3 align-items-end">
+        <div class="col-md-6 col-lg-4">
+            <label for="id_q" class="form-label tl-form-label">Keyword or Skill</label>
+            <input type="text" id="id_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="e.g. Python, Designer, Company">
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <label for="id_location" class="form-label tl-form-label">Location</label>
+            <input type="text" id="id_location" name="location" value="{{ location }}" class="form-control tl-input" placeholder="e.g. Austin, Remote">
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <label for="id_category" class="form-label tl-form-label">Category</label>
+            <select id="id_category" name="category" class="form-select tl-input">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6 col-lg-2">
+            <label for="id_sort" class="form-label tl-form-label">Sort By</label>
+            <select id="id_sort" name="sort" class="form-select tl-input">
+                <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+                <option value="salary_high" {% if sort_by == 'salary_high' %}selected{% endif %}>Highest Salary</option>
+                <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Job Title (A-Z)</option>
+            </select>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <label for="id_employment_type" class="form-label tl-form-label">Employment Type</label>
+            <select id="id_employment_type" name="employment_type" class="form-select tl-input">
+                <option value="">All Types</option>
+                {% for value, label in employment_types %}
+                    <option value="{{ value }}" {% if selected_employment_type == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label for="id_experience_level" class="form-label tl-form-label">Experience Level</label>
+            <select id="id_experience_level" name="experience_level" class="form-select tl-input">
+                <option value="">All Levels</option>
+                {% for value, label in experience_levels %}
+                    <option value="{{ value }}" {% if selected_experience_level == value %}selected{% endif %}>
+                        {{ label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if has_salary_data %}
+            <div class="col-sm-6 col-lg-3">
+                <label for="id_salary_min" class="form-label tl-form-label">Minimum Salary</label>
+                <input type="number"
+                       id="id_salary_min"
+                       name="salary_min"
+                       value="{{ salary_min }}"
+                       min="0"
+                       step="1000"
+                       class="form-control tl-input"
+                       placeholder="e.g. 80000">
+            </div>
+        {% endif %}
+        <div class="col-sm-6 {% if has_salary_data %}col-lg-3{% else %}col-lg-6{% endif %} d-flex gap-2 justify-content-lg-end">
+            {% if has_filters %}
+                <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-outline">Reset</a>
+            {% endif %}
+            <button type="submit" class="btn-tl btn-tl-primary flex-grow-1 flex-lg-grow-0">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <span>Apply Filters</span>
+            </button>
+        </div>
+    </div>
+</form>
+
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <p class="small text-muted mb-0">
+        Showing <strong>{{ total_results }}</strong> active job{{ total_results|pluralize }}.
+    </p>
+</div>
+
+{% if jobs %}
+    <div class="row g-4 mb-4">
+        {% for job in jobs %}
+            <div class="col-md-6 col-xl-4" data-tl-dash-card>
+                {% include 'candidate/_job_card.html' with job=job %}
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Job listings pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                            Previous
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">
+                            {{ num }}
+                        </a>
+                    </li>
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">
+                            Next
+                        </a>
+                    </li>
+                {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+            <i class="bi bi-search"></i>
+        </div>
+        <h2 class="h5 mb-2">No matching jobs found</h2>
+        <p class="small text-muted mb-4">
+            Try clearing or broadening your search filters to see more open positions.
+        </p>
+        <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-outline">Reset Filters</a>
+    </div>
+{% endif %}
+{% endblock %}

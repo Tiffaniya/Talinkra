@@ -1,0 +1,497 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Talinkra — Where Talent Meets Opportunity{% endblock %}
+{% block meta_description %}Discover opportunities, meet growing companies, and take the next step in your career with Talinkra.{% endblock %}
+
+{% block content %}
+<!-- =====================================================================
+     SECTION 02: HERO SECTION (Job Title & Location Search)
+     ===================================================================== -->
+<section class="tl-hero" aria-labelledby="hero-heading">
+    <div class="tl-hero-bg-accent" aria-hidden="true"></div>
+    <div class="container position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-7">
+                <span class="tl-eyebrow mb-3" data-tl-hero-reveal>
+                    <span class="tl-eyebrow-dot" aria-hidden="true"></span>
+                    Where Talent Meets Opportunity
+                </span>
+
+                <h1 id="hero-heading" class="tl-hero-title mb-3" data-tl-hero-reveal>
+                    Your Next Opportunity Starts With the Right Connection.
+                </h1>
+
+                <p class="tl-hero-subtitle mb-4" data-tl-hero-reveal>
+                    Discover opportunities, meet growing companies and take the next step in your career.
+                </p>
+
+                <!-- Functional Search Form connected to jobs:list -->
+                <form method="get"
+                      action="{% url 'jobs:list' %}"
+                      class="tl-hero-search mb-4"
+                      role="search"
+                      aria-label="Search jobs by title, skill, or location"
+                      data-tl-hero-reveal
+                      data-tl-search-form>
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-5">
+                            <label for="hero-job-query" class="visually-hidden">Job title or skill</label>
+                            <div class="tl-search-field">
+                                <i class="bi bi-search tl-search-icon" aria-hidden="true"></i>
+                                <input type="text"
+                                       id="hero-job-query"
+                                       name="q"
+                                       class="form-control tl-search-input"
+                                       placeholder="Job title, skill, or keyword"
+                                       autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="hero-job-location" class="visually-hidden">Location</label>
+                            <div class="tl-search-field tl-search-field--bordered">
+                                <i class="bi bi-geo-alt tl-search-icon" aria-hidden="true"></i>
+                                <input type="text"
+                                       id="hero-job-location"
+                                       name="location"
+                                       class="form-control tl-search-input"
+                                       placeholder="City, country, or Remote"
+                                       autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn-tl btn-tl-primary tl-search-submit">
+                                <span>Search Jobs</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="d-flex flex-wrap align-items-center gap-3" data-tl-hero-reveal>
+                    <a href="{% url 'companies:list' %}" class="btn-tl btn-tl-outline">
+                        <i class="bi bi-buildings" aria-hidden="true"></i>
+                        <span>Explore Companies</span>
+                    </a>
+                    <span class="tl-hero-note">
+                        <i class="bi bi-shield-check text-success me-1" aria-hidden="true"></i>
+                        Live Django job &amp; company search
+                    </span>
+                </div>
+            </div>
+
+            <div class="col-lg-5" data-tl-hero-visual>
+                <div class="tl-hero-visual-stage">
+                    <div class="tl-hero-visual-wrap mb-3">
+                        <img src="{% static 'images/hero-connection.svg' %}"
+                             alt="Talinkra workspace connecting candidates with hiring companies"
+                             class="img-fluid tl-hero-svg"
+                             width="540"
+                             height="440">
+                    </div>
+                    <div class="tl-hero-float-card d-flex align-items-center justify-content-between gap-3" data-tl-float>
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <span class="tl-kpi-icon tl-kpi-icon--teal" style="width: 38px; height: 38px; font-size: 1rem;" aria-hidden="true">
+                                <i class="bi bi-shield-check"></i>
+                            </span>
+                            <div class="min-w-0">
+                                <div class="fw-semibold small text-navy text-truncate">Verified Recruitment Flow</div>
+                                <div class="text-muted" style="font-size: 0.76rem;">Protected PDFs &amp; Direct Hiring Messaging</div>
+                            </div>
+                        </div>
+                        <span class="tl-badge tl-badge--teal flex-shrink-0">Live</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 03: TRUST AND PLATFORM STATISTICS (Live DB Counts)
+     ===================================================================== -->
+<section class="tl-stats-band" aria-labelledby="stats-heading">
+    <div class="container">
+        <h2 id="stats-heading" class="visually-hidden">Platform Statistics</h2>
+        <div class="tl-stats-grid tl-card p-3 p-md-4" data-tl-reveal>
+            <div class="row g-3 g-md-4">
+                {% for stat in platform_stats %}
+                    <div class="col-6 col-lg-3">
+                        <div class="tl-stat-card">
+                            <div class="tl-stat-icon" aria-hidden="true">
+                                <i class="bi {{ stat.icon }}"></i>
+                            </div>
+                            <div>
+                                <div class="tl-stat-number" data-tl-countup="{{ stat.value }}">
+                                    {{ stat.value }}
+                                </div>
+                                <div class="tl-stat-label">{{ stat.label }}</div>
+                                <div class="tl-stat-hint">
+                                    {% if stat.value > 0 %}
+                                        {{ stat.live_hint }}
+                                    {% else %}
+                                        {{ stat.empty_hint }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 04: FEATURED JOB CATEGORIES (DB-Backed + Filter Links)
+     ===================================================================== -->
+<section class="tl-section" aria-labelledby="categories-heading">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4 pb-1" data-tl-reveal>
+            <div>
+                <span class="tl-eyebrow mb-2">Explore By Field</span>
+                <h2 id="categories-heading" class="h2 mb-2">Featured Job Categories</h2>
+                <p class="tl-section-subtitle mb-0">
+                    Select a specialization to filter active job openings directly in our catalog.
+                </p>
+            </div>
+            <a href="{% url 'jobs:list' %}" class="tl-text-link d-inline-flex align-items-center gap-2">
+                <span>View all roles</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="row g-3 g-md-4" data-tl-stagger-group>
+            {% for category in featured_categories %}
+                <div class="col-6 col-md-4 col-lg-3" data-tl-stagger-item>
+                    <a href="{% url 'jobs:list' %}?category={{ category.slug }}"
+                       class="tl-card tl-card--interactive tl-category-card d-flex flex-column justify-content-between p-4 h-100 text-decoration-none"
+                       data-tl-tilt>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="tl-category-icon" aria-hidden="true">
+                                <i class="bi {{ category.icon_class }}"></i>
+                            </span>
+                            <i class="bi bi-arrow-up-right tl-category-arrow" aria-hidden="true"></i>
+                        </div>
+                        <div>
+                            <h3 class="h6 mb-1 tl-category-name">{{ category.name }}</h3>
+                            <p class="small text-muted mb-0">
+                                {{ category.active_jobs_count }} available job{{ category.active_jobs_count|pluralize }}
+                            </p>
+                        </div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 05: LATEST JOB OPPORTUNITIES (Real DB Records or Empty State)
+     ===================================================================== -->
+<section class="tl-section tl-section--surface" aria-labelledby="latest-jobs-heading">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4 pb-1" data-tl-reveal>
+            <div>
+                <span class="tl-eyebrow tl-eyebrow--teal mb-2">Fresh Openings</span>
+                <h2 id="latest-jobs-heading" class="h2 mb-2">Latest Job Opportunities</h2>
+                <p class="tl-section-subtitle mb-0">
+                    Recently published openings from teams hiring on Talinkra.
+                </p>
+            </div>
+            <a href="{% url 'jobs:list' %}" class="btn-tl btn-tl-outline">
+                <span>Browse All Jobs</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        {% if latest_jobs %}
+            <div class="row g-4" data-tl-stagger-group>
+                {% for job in latest_jobs %}
+                    <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                        {% include 'components/job_card.html' with job=job %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="tl-card" data-tl-reveal>
+                {% url 'jobs:list' as jobs_url %}
+                {% url 'accounts:register' as register_url %}
+                {% include 'components/empty_state.html' with icon='bi-briefcase' title='No active jobs published yet' description='Talinkra displays real opportunities directly from the database. Once employers publish openings or listings are added in Django Admin, the latest roles will appear here automatically.' cta_url=jobs_url cta_label='Go to Job Search' secondary_url=register_url secondary_label='Post as an Employer' %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 06: FEATURED COMPANIES (Real DB Records or Empty State)
+     ===================================================================== -->
+<section class="tl-section" aria-labelledby="featured-companies-heading">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row align-items-md-end justify-content-between gap-3 mb-4 pb-1" data-tl-reveal>
+            <div>
+                <span class="tl-eyebrow mb-2">Hiring Teams</span>
+                <h2 id="featured-companies-heading" class="h2 mb-2">Featured Companies</h2>
+                <p class="tl-section-subtitle mb-0">
+                    Discover employers building teams across technology, design, operations, and beyond.
+                </p>
+            </div>
+            <a href="{% url 'companies:list' %}" class="btn-tl btn-tl-outline">
+                <span>All Companies</span>
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        {% if featured_companies %}
+            <div class="row g-4" data-tl-stagger-group>
+                {% for company in featured_companies %}
+                    <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                        {% include 'components/company_card.html' with company=company %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="tl-card" data-tl-reveal>
+                {% url 'companies:list' as companies_url %}
+                {% url 'accounts:register' as register_url %}
+                {% include 'components/empty_state.html' with icon='bi-buildings' title='No featured companies yet' description='Registered companies from the Talinkra database will appear here once employer profiles are created.' cta_url=companies_url cta_label='View Companies Directory' secondary_url=register_url secondary_label='Register Company' %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 07: HOW TALINKRA WORKS (Candidate & Employer Journeys)
+     ===================================================================== -->
+<section class="tl-section tl-section--surface" aria-labelledby="how-it-works-heading">
+    <div class="container">
+        <div class="text-center mx-auto mb-5 tl-section-header-center" data-tl-reveal>
+            <span class="tl-eyebrow mb-2">Two Clear Paths</span>
+            <h2 id="how-it-works-heading" class="h2 mb-2">How Talinkra Works</h2>
+            <p class="tl-section-subtitle mx-auto mb-0">
+                Built for clarity on both sides of hiring—whether you are advancing your career or growing a team.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Candidate Journey -->
+            <div class="col-lg-6" data-tl-timeline>
+                <div class="tl-card tl-journey-card h-100 p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="tl-journey-pill tl-journey-pill--blue">
+                            <i class="bi bi-person-check" aria-hidden="true"></i>
+                            For Candidates
+                        </span>
+                    </div>
+
+                    <ol class="tl-timeline list-unstyled mb-0">
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number">1</span>
+                            <div>
+                                <h3 class="h6 mb-1">Create your profile.</h3>
+                                <p class="small text-muted mb-0">
+                                    Highlight your core skills, preferred location, and experience level in one structured profile.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number">2</span>
+                            <div>
+                                <h3 class="h6 mb-1">Discover the right opportunity.</h3>
+                                <p class="small text-muted mb-0">
+                                    Search live listings by role, skill, category, or remote flexibility without noisy clutter.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number">3</span>
+                            <div>
+                                <h3 class="h6 mb-1">Connect with your future employer.</h3>
+                                <p class="small text-muted mb-0">
+                                    Review transparent role details and move straight toward meaningful conversations.
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+
+            <!-- Employer Journey -->
+            <div class="col-lg-6" data-tl-timeline>
+                <div class="tl-card tl-journey-card h-100 p-4 p-md-5">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <span class="tl-journey-pill tl-journey-pill--teal">
+                            <i class="bi bi-building-check" aria-hidden="true"></i>
+                            For Employers
+                        </span>
+                    </div>
+
+                    <ol class="tl-timeline list-unstyled mb-0">
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number tl-step-number--teal">1</span>
+                            <div>
+                                <h3 class="h6 mb-1">Create your company profile.</h3>
+                                <p class="small text-muted mb-0">
+                                    Present your organization, industry, and workplace location so candidates know who you are.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number tl-step-number--teal">2</span>
+                            <div>
+                                <h3 class="h6 mb-1">Publish job opportunities.</h3>
+                                <p class="small text-muted mb-0">
+                                    Share structured responsibilities, skills, experience level, and optional salary ranges.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="tl-timeline-item" data-tl-timeline-step>
+                            <span class="tl-step-number tl-step-number--teal">3</span>
+                            <div>
+                                <h3 class="h6 mb-1">Discover and connect with candidates.</h3>
+                                <p class="small text-muted mb-0">
+                                    Reach qualified talent actively searching across your category and region.
+                                </p>
+                            </div>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 08: WHY CHOOSE TALINKRA (Candidate & Employer Benefits)
+     ===================================================================== -->
+<section class="tl-section" aria-labelledby="why-talinkra-heading">
+    <div class="container">
+        <div class="text-center mx-auto mb-5 tl-section-header-center" data-tl-reveal>
+            <span class="tl-eyebrow tl-eyebrow--teal mb-2">Platform Benefits</span>
+            <h2 id="why-talinkra-heading" class="h2 mb-2">Why Choose Talinkra</h2>
+            <p class="tl-section-subtitle mx-auto mb-0">
+                Purpose-built workflows for both job seekers and employers—backed by role security, structured tracking, and real-time database accuracy.
+            </p>
+        </div>
+
+        <div class="row g-4" data-tl-stagger-group>
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-compass" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">For Candidates</span>
+                    </div>
+                    <h3 class="h5 mb-2">Easy job discovery</h3>
+                    <p class="small text-muted mb-0">
+                        Search live listings by title, skill, location, work mode, experience level, and salary range without noisy clutter.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-file-earmark-lock2" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">Protected Resumes</span>
+                    </div>
+                    <h3 class="h5 mb-2">Private PDF snapshots</h3>
+                    <p class="small text-muted mb-0">
+                        Resumes are stored outside public URLs and snapshotted at application time so past submissions remain unchanged.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-kanban" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">Available Now</span>
+                    </div>
+                    <h3 class="h5 mb-2">Transparent application tracking</h3>
+                    <p class="small text-muted mb-0">
+                        Track every step from Applied and Under Review to Shortlisted or Accepted with an auditable status timeline.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-buildings" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">For Employers</span>
+                    </div>
+                    <h3 class="h5 mb-2">Dedicated hiring workspace</h3>
+                    <p class="small text-muted mb-0">
+                        Publish and manage company openings, review structured applicant profiles, and control review transitions cleanly.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-bell" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">In-App Alerts</span>
+                    </div>
+                    <h3 class="h5 mb-2">Actionable notifications</h3>
+                    <p class="small text-muted mb-0">
+                        Candidates and employers receive database-backed dashboard notifications whenever applications or statuses update.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4" data-tl-stagger-item>
+                <div class="tl-card tl-card--interactive tl-feature-card h-100 p-4" data-tl-tilt>
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="tl-feature-icon"><i class="bi bi-stars" aria-hidden="true"></i></span>
+                        <span class="tl-status-pill tl-status-pill--live">Active Foundation</span>
+                    </div>
+                    <h3 class="h5 mb-2">Responsive, accessible UI</h3>
+                    <p class="small text-muted mb-0">
+                        Accessible typography, keyboard-friendly navigation, and responsive mobile-first layouts across every screen.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 09: CALL TO ACTION (Subtle Animated Gradient)
+     ===================================================================== -->
+<section class="tl-section pt-2" aria-labelledby="cta-heading">
+    <div class="container">
+        <div class="tl-cta-banner position-relative overflow-hidden p-4 p-md-5 p-lg-6" data-tl-reveal>
+            <div class="tl-cta-glow tl-cta-glow--blue" data-tl-cta-glow aria-hidden="true"></div>
+            <div class="tl-cta-glow tl-cta-glow--teal" data-tl-cta-glow aria-hidden="true"></div>
+
+            <div class="row align-items-center g-4 position-relative">
+                <div class="col-lg-8">
+                    <span class="tl-cta-kicker mb-3 d-inline-block">Start With Talinkra</span>
+                    <h2 id="cta-heading" class="tl-cta-title mb-3">
+                        Your Talent Deserves the Right Opportunity.
+                    </h2>
+                    <p class="tl-cta-subtitle mb-0">
+                        Explore active openings across industries or prepare your company profile to reach future teammates.
+                    </p>
+                </div>
+                <div class="col-lg-4 d-flex flex-column flex-sm-row flex-lg-column gap-3 justify-content-lg-end">
+                    <a href="{% url 'jobs:list' %}" class="btn-tl btn-tl-primary tl-cta-btn">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <span>Find Your Dream Job</span>
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn-tl tl-cta-btn-secondary">
+                        <i class="bi bi-building-add" aria-hidden="true"></i>
+                        <span>Hire the Right Talent</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/jobs.js' %}"></script>
+{% endblock %}

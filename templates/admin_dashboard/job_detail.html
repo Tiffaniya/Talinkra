@@ -1,0 +1,118 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}{{ job.title }} — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}{{ job.title }}{% endblock %}
+{% block page_subheading %}Job moderation, status governance, reports, and audit controls.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex flex-wrap justify-content-between gap-2">
+    <a href="{% url 'admin_dashboard:jobs' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Jobs</span>
+    </a>
+    <a href="{% url 'admin_dashboard:job_delete' job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+        <i class="bi bi-trash3" aria-hidden="true"></i>
+        <span>Delete Job</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3 pb-3 border-bottom">
+                <div>
+                    <h2 class="h4 mb-1">{{ job.title }}</h2>
+                    <div class="small text-muted">
+                        Company: <a href="{% url 'admin_dashboard:company_detail' job.company.pk %}" class="fw-semibold text-decoration-none">{{ job.company.name }}</a>
+                        &middot; {{ job.location_display }} &middot; {{ job.get_employment_type_display }}
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="tl-status-badge tl-status--{{ job.status }}">{{ job.get_status_display }}</span>
+                    <span class="tl-status-badge tl-status--{{ job.moderation_status }}">{{ job.get_moderation_status_display }}</span>
+                </div>
+            </div>
+
+            <div class="row g-2 small mb-4">
+                <div class="col-sm-4"><span class="text-muted">Category:</span> <strong>{{ job.category.name|default:"General" }}</strong></div>
+                <div class="col-sm-4"><span class="text-muted">Applications:</span> <strong>{{ applications_count }}</strong></div>
+                <div class="col-sm-4"><span class="text-muted">Deadline:</span> <strong>{{ job.application_deadline|date:"M j, Y"|default:"None" }}</strong></div>
+            </div>
+
+            <h3 class="h6 mb-2">Description</h3>
+            <div class="small mb-3">{{ job.description|linebreaks }}</div>
+            {% if job.responsibilities %}
+                <h3 class="h6 mb-2">Responsibilities</h3>
+                <div class="small mb-3">{{ job.responsibilities|linebreaks }}</div>
+            {% endif %}
+            {% if job.qualifications %}
+                <h3 class="h6 mb-2">Qualifications</h3>
+                <div class="small mb-0">{{ job.qualifications|linebreaks }}</div>
+            {% endif %}
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h6 mb-3">Reports Against This Job ({{ reports|length }})</h2>
+            {% if reports %}
+                <div class="d-flex flex-column gap-2">
+                    {% for r in reports %}
+                        <a href="{% url 'admin_dashboard:report_detail' r.pk %}" class="p-3 rounded-3 border text-decoration-none text-body d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold small">{{ r.get_reason_display }} &middot; by {{ r.reporter.username }}</div>
+                                <div class="small text-muted">{{ r.details|truncatechars:100 }}</div>
+                            </div>
+                            <span class="tl-status-badge tl-status--{{ r.status }}">{{ r.get_status_display }}</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No reports filed against this job.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-2">Moderation &amp; Lifecycle</h2>
+            <p class="small text-muted mb-3">Approve, reject, request corrections, deactivate, or close this posting.</p>
+
+            <form method="post" action="{% url 'admin_dashboard:job_moderate' job.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+
+                <div class="mb-3">
+                    <label for="id_mod_notes" class="form-label tl-form-label">Moderation Notes / Correction Request</label>
+                    <textarea id="id_mod_notes" name="moderation_notes" rows="3" class="form-control tl-input" placeholder="Notes or corrections required...">{{ job.moderation_notes }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label for="id_mod_reason" class="form-label tl-form-label">Rejection Reason (Required to Reject)</label>
+                    <textarea id="id_mod_reason" name="rejection_reason" rows="2" class="form-control tl-input" placeholder="Reason shown to employer when rejecting...">{{ job.rejection_reason }}</textarea>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" name="action" value="approve" class="btn-tl btn-tl-teal">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        <span>Approve Job</span>
+                    </button>
+                    <button type="submit" name="action" value="request_correction" class="btn-tl btn-tl-outline">
+                        <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                        <span>Request Corrections</span>
+                    </button>
+                    <button type="submit" name="action" value="reject" class="btn-tl btn-tl-danger">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i>
+                        <span>Reject Job</span>
+                    </button>
+                    <hr class="my-1">
+                    <button type="submit" name="action" value="deactivate" class="btn-tl btn-tl-outline text-warning">
+                        Deactivate Posting
+                    </button>
+                    <button type="submit" name="action" value="close" class="btn-tl btn-tl-outline">
+                        Close Expired / Finished Job
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

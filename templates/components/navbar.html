@@ -1,0 +1,144 @@
+{% load static %}
+{% with url_name=request.resolver_match.url_name namespace=request.resolver_match.namespace %}
+<header class="tl-navbar {% if namespace == 'core' and url_name == 'home' %}tl-navbar--home{% endif %}" data-tl-navbar>
+    <nav class="navbar navbar-expand-lg py-0" aria-label="Primary navigation">
+        <div class="container tl-navbar-inner d-flex align-items-center justify-content-between">
+            <!-- Brand Identity -->
+            {% include 'components/brand_logo.html' with logo_variant='navbar' %}
+
+            <!-- Desktop Navigation Links -->
+            <div class="collapse navbar-collapse justify-content-center d-none d-lg-flex">
+                <ul class="navbar-nav tl-nav-list align-items-center">
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'core' and url_name == 'home' %}is-active{% endif %}"
+                           href="{% url 'core:home' %}">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'jobs' %}is-active{% endif %}"
+                           href="{% url 'jobs:list' %}">Find Jobs</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'companies' %}is-active{% endif %}"
+                           href="{% url 'companies:list' %}">Companies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'core' and url_name == 'about' %}is-active{% endif %}"
+                           href="{% url 'core:about' %}">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'core' and url_name == 'faq' %}is-active{% endif %}"
+                           href="{% url 'core:faq' %}">FAQ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="tl-nav-link {% if namespace == 'core' and url_name == 'contact' %}is-active{% endif %}"
+                           href="{% url 'core:contact' %}">Contact</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Desktop Auth Actions -->
+            <div class="d-none d-lg-flex align-items-center gap-2">
+                {% if user.is_authenticated %}
+                    {% if is_talinkra_admin %}
+                        <a href="{% url 'admin_dashboard:overview' %}" class="btn-tl btn-tl-navy btn-tl-sm">
+                            <i class="bi bi-shield-check" aria-hidden="true"></i>
+                            <span>Admin Console</span>
+                        </a>
+                    {% endif %}
+                    <a href="{% url 'accounts:dashboard' %}" class="btn-tl btn-tl-outline">
+                        <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-tl btn-tl-ghost">Sign Out</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn-tl btn-tl-ghost">Sign In</a>
+                    <a href="{% url 'accounts:register' %}" class="btn-tl btn-tl-primary">Get Started</a>
+                {% endif %}
+            </div>
+
+            <!-- Mobile / Tablet Menu Toggler -->
+            <button class="tl-nav-toggler d-lg-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#tlMobileNav"
+                    aria-controls="tlMobileNav"
+                    aria-label="Open navigation menu">
+                <i class="bi bi-list fs-4" aria-hidden="true"></i>
+            </button>
+        </div>
+    </nav>
+</header>
+
+<!-- Mobile & Tablet Offcanvas Drawer -->
+<div class="offcanvas offcanvas-end tl-offcanvas" tabindex="-1" id="tlMobileNav" aria-labelledby="tlMobileNavLabel">
+    <div class="offcanvas-header border-bottom">
+        {% include 'components/brand_logo.html' with logo_variant='navbar' logo_id='tlMobileNavLabel' %}
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close navigation menu"></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column justify-content-between py-4">
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-4">
+            <li>
+                <a class="tl-nav-link {% if namespace == 'core' and url_name == 'home' %}is-active{% endif %}"
+                   href="{% url 'core:home' %}">
+                    <span>Home</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a class="tl-nav-link {% if namespace == 'jobs' %}is-active{% endif %}"
+                   href="{% url 'jobs:list' %}">
+                    <span>Find Jobs</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a class="tl-nav-link {% if namespace == 'companies' %}is-active{% endif %}"
+                   href="{% url 'companies:list' %}">
+                    <span>Companies</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a class="tl-nav-link {% if namespace == 'core' and url_name == 'about' %}is-active{% endif %}"
+                   href="{% url 'core:about' %}">
+                    <span>About</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a class="tl-nav-link {% if namespace == 'core' and url_name == 'faq' %}is-active{% endif %}"
+                   href="{% url 'core:faq' %}">
+                    <span>FAQ</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+            <li>
+                <a class="tl-nav-link {% if namespace == 'core' and url_name == 'contact' %}is-active{% endif %}"
+                   href="{% url 'core:contact' %}">
+                    <span>Contact</span>
+                    <i class="bi bi-chevron-right small" aria-hidden="true"></i>
+                </a>
+            </li>
+        </ul>
+
+        <div class="d-grid gap-2 pt-3 border-top">
+            {% if user.is_authenticated %}
+                {% if is_talinkra_admin %}
+                    <a href="{% url 'admin_dashboard:overview' %}" class="btn-tl btn-tl-navy">Admin Console</a>
+                {% endif %}
+                <a href="{% url 'accounts:dashboard' %}" class="btn-tl btn-tl-primary">Dashboard</a>
+                <form method="post" action="{% url 'accounts:logout' %}" class="d-grid">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-tl btn-tl-outline">Sign Out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}" class="btn-tl btn-tl-outline">Sign In</a>
+                <a href="{% url 'accounts:register' %}" class="btn-tl btn-tl-primary">Get Started</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endwith %}

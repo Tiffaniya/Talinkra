@@ -1,0 +1,166 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Work Experience — Talinkra{% endblock %}
+{% block page_heading %}Work Experience{% endblock %}
+{% block page_subheading %}Add your past and current roles with validated dates.{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-1">Add Experience</h2>
+            <p class="small text-muted mb-3">Include internships, freelance work, contract roles, and full-time jobs.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger tl-form-alert mb-3">{{ form.non_field_errors }}</div>
+                {% endif %}
+
+                <div class="mb-3">
+                    <label for="{{ form.job_title.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.job_title.label }}
+                    </label>
+                    {{ form.job_title }}
+                    {% for error in form.job_title.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.company_name.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.company_name.label }}
+                    </label>
+                    {{ form.company_name }}
+                    {% for error in form.company_name.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.employment_type.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.employment_type.label }}
+                    </label>
+                    {{ form.employment_type }}
+                    {% for error in form.employment_type.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-6">
+                        <label for="{{ form.start_date.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.start_date.label }}
+                        </label>
+                        {{ form.start_date }}
+                        {% for error in form.start_date.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-6">
+                        <label for="{{ form.end_date.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.end_date.label }}
+                        </label>
+                        {{ form.end_date }}
+                        {% for error in form.end_date.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="form-check mb-3">
+                    <input type="checkbox"
+                           name="is_current"
+                           id="{{ form.is_current.id_for_label }}"
+                           class="form-check-input"
+                           data-tl-current-role
+                           {% if form.is_current.value %}checked{% endif %}>
+                    <label class="form-check-label small fw-semibold" for="{{ form.is_current.id_for_label }}">
+                        {{ form.is_current.label }}
+                    </label>
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.responsibilities.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.responsibilities.label }}
+                    </label>
+                    {{ form.responsibilities }}
+                    {% for error in form.responsibilities.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="{{ form.description.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.description.label }}
+                    </label>
+                    {{ form.description }}
+                    {% for error in form.description.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-tl btn-tl-primary">
+                    <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                    <span>Add Experience</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tl-card p-4 h-100" data-tl-dash-card>
+            <h2 class="h5 mb-3">Experience Timeline ({{ experiences|length }})</h2>
+            {% if experiences %}
+                <div class="d-flex flex-column gap-3">
+                    {% for exp in experiences %}
+                        <div class="p-3 rounded-3 border bg-light-subtle">
+                            <div class="d-flex flex-column flex-sm-row align-items-sm-start justify-content-between gap-2 mb-2">
+                                <div>
+                                    <h3 class="h6 mb-1">{{ exp.job_title }}</h3>
+                                    <div class="small fw-semibold text-primary">{{ exp.company_name }}</div>
+                                    <div class="small text-muted">
+                                        {{ exp.get_employment_type_display }} &middot;
+                                        {{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                                    </div>
+                                </div>
+                                <div class="d-flex gap-2 flex-shrink-0">
+                                    <a href="{% url 'candidate:experience_edit' exp.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                                        <span>Edit</span>
+                                    </a>
+                                    <form method="post" action="{% url 'candidate:experience_delete' exp.pk %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                                            <span>Delete</span>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% if exp.responsibilities %}
+                                <div class="small text-body mb-2">
+                                    <strong>Responsibilities:</strong> {{ exp.responsibilities|linebreaksbr }}
+                                </div>
+                            {% endif %}
+                            {% if exp.description %}
+                                <div class="small text-muted mb-0">{{ exp.description|linebreaksbr }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                    <h3 class="h6 mb-1">No work experience added yet</h3>
+                    <p class="small text-muted mb-0">
+                        Add your work history on the left to strengthen your candidate profile.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

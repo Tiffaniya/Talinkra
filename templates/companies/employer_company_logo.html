@@ -1,0 +1,86 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Company Logo — {{ company.name }} — Talinkra{% endblock %}
+{% block page_heading %}Company Logo{% endblock %}
+{% block page_subheading %}Upload, replace, or remove the logo for {{ company.name }}.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-4">
+    <a href="{% url 'employer_company:detail' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Company Profile</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tl-card p-4 text-center h-100 d-flex flex-column justify-content-center" data-tl-dash-card>
+            <h2 class="h5 mb-3">Current Logo</h2>
+            <div class="mx-auto mb-3">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}"
+                         alt="{{ company.name }} logo"
+                         class="tl-logo-box tl-logo-box--img"
+                         style="width: 96px; height: 96px;"
+                         width="96"
+                         height="96">
+                {% else %}
+                    <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram mx-auto"
+                         style="width: 96px; height: 96px; font-size: 1.75rem;"
+                         aria-hidden="true">
+                        {{ company.initials }}
+                    </div>
+                {% endif %}
+            </div>
+            <p class="small text-muted mb-3">
+                {% if company.logo %}
+                    Displayed on your company profile and job cards across Talinkra.
+                {% else %}
+                    No logo uploaded yet. Talinkra displays your company initials until you upload one.
+                {% endif %}
+            </p>
+            {% if company.logo %}
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                        <span>Remove Logo</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tl-card p-4 p-md-5 h-100" data-tl-form-enter>
+            <span class="tl-eyebrow tl-eyebrow--teal mb-2">Brand Identity</span>
+            <h2 class="h4 mb-1">{% if company.logo %}Replace{% else %}Upload{% endif %} Company Logo</h2>
+            <p class="small text-muted mb-4">
+                Images are validated on the server for file type, size (up to 5 MB), and actual image payload.
+            </p>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+                <input type="hidden" name="action" value="upload">
+
+                <div class="mb-4">
+                    <label for="{{ form.logo.id_for_label }}" class="form-label tl-form-label">
+                        {{ form.logo.label }}
+                    </label>
+                    {{ form.logo }}
+                    <div class="tl-form-help">{{ form.logo.help_text }}</div>
+                    {% for error in form.logo.errors %}
+                        <div class="tl-field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <button type="submit" class="btn-tl btn-tl-primary">
+                    <i class="bi bi-cloud-arrow-up" aria-hidden="true"></i>
+                    <span>Save Logo</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,322 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Console — Talinkra{% endblock %}</title>
+    {% include 'components/favicon.html' %}
+
+    <!-- Google Fonts: Fira Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous">
+
+    <!-- Talinkra Design System & Dashboard Styles -->
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="tl-dash-body">
+    <a href="#admin-main-content" class="tl-skip-link">Skip to admin dashboard content</a>
+
+    <div class="tl-dash-shell">
+        <div class="tl-sidebar-backdrop" data-tl-sidebar-backdrop aria-hidden="true"></div>
+
+        <!-- Left Admin Sidebar -->
+        <aside class="tl-dash-sidebar" data-tl-sidebar aria-label="Talinkra Admin navigation">
+            <div class="tl-dash-sidebar-header">
+                <div class="tl-dash-brand-stack">
+                    {% url 'admin_dashboard:overview' as admin_logo_url %}
+                    {% include 'components/brand_logo.html' with logo_url=admin_logo_url logo_aria_label='Talinkra Admin Console' logo_variant='sidebar' logo_surface='dark' %}
+                    <span class="tl-dash-role-pill tl-dash-role-pill--admin">Admin Console</span>
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-light d-lg-none"
+                        data-tl-sidebar-close
+                        aria-label="Close sidebar menu">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <nav class="tl-dash-nav">
+                <div class="tl-dash-nav-label">Command Center</div>
+                <a href="{% url 'admin_dashboard:overview' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'overview' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                        <span>Overview</span>
+                    </span>
+                </a>
+                <a href="{% url 'admin_dashboard:analytics' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'analytics' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                        <span>Analytics</span>
+                    </span>
+                </a>
+
+                <div class="tl-dash-nav-label">Directory &amp; Trust</div>
+                <a href="{% url 'admin_dashboard:users' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'users' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span>Users</span>
+                    </span>
+                </a>
+                <a href="{% url 'admin_dashboard:companies' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'companies' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-buildings" aria-hidden="true"></i>
+                        <span>Companies</span>
+                    </span>
+                </a>
+                <a href="{% url 'admin_dashboard:employer_verification' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'employer_verification' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-patch-check" aria-hidden="true"></i>
+                        <span>Verification</span>
+                    </span>
+                    {% if nav_pending_verifications %}
+                        <span class="tl-dash-nav-count tl-dash-nav-count--alert">{{ nav_pending_verifications }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="tl-dash-nav-label">Jobs &amp; Safety</div>
+                <a href="{% url 'admin_dashboard:jobs' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'jobs' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-briefcase" aria-hidden="true"></i>
+                        <span>All Jobs</span>
+                    </span>
+                </a>
+                <a href="{% url 'admin_dashboard:job_approvals' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'job_approvals' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <span>Job Approvals</span>
+                    </span>
+                    {% if nav_pending_jobs %}
+                        <span class="tl-dash-nav-count tl-dash-nav-count--alert">{{ nav_pending_jobs }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'admin_dashboard:reports' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'reports' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-flag" aria-hidden="true"></i>
+                        <span>Reported Jobs</span>
+                    </span>
+                    {% if nav_open_reports %}
+                        <span class="tl-dash-nav-count tl-dash-nav-count--alert">{{ nav_open_reports }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="tl-dash-nav-label">Governance</div>
+                <a href="{% url 'admin_dashboard:notifications' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'notifications' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span>Notifications</span>
+                    </span>
+                    {% if unread_notifications_count %}
+                        <span class="tl-dash-nav-count">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'admin_dashboard:settings' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'settings' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-sliders" aria-hidden="true"></i>
+                        <span>Settings &amp; Audit</span>
+                    </span>
+                </a>
+                <a href="{% url 'admin:index' %}"
+                   class="tl-dash-nav-link"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-database-gear" aria-hidden="true"></i>
+                        <span>Django Admin</span>
+                    </span>
+                </a>
+            </nav>
+
+            <div class="tl-dash-sidebar-footer">
+                <div class="tl-dash-user-mini">
+                    <span class="tl-avatar-monogram" aria-hidden="true">{{ admin_initials }}</span>
+                    <div class="min-w-0">
+                        <div class="text-white fw-semibold small text-truncate">{{ admin_display_name }}</div>
+                        <div class="text-white-50 small text-truncate" style="font-size: 0.74rem;">
+                            {{ request.user.email|default:request.user.username }}
+                        </div>
+                    </div>
+                </div>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tl-dash-signout-btn">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="tl-dash-main">
+            <header class="tl-dash-topbar">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <button type="button"
+                            class="tl-icon-btn d-lg-none"
+                            data-tl-sidebar-open
+                            aria-label="Open admin navigation sidebar"
+                            aria-expanded="false">
+                        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 class="h5 mb-0 text-truncate">{% block page_heading %}Admin Overview{% endblock %}</h1>
+                        <p class="small text-muted mb-0 d-none d-sm-block text-truncate">
+                            {% block page_subheading %}Platform governance, moderation, analytics, and operational health.{% endblock %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+                    <a href="{% url 'core:home' %}" class="btn-tl btn-tl-outline btn-tl-sm d-none d-md-inline-flex">
+                        <i class="bi bi-globe2" aria-hidden="true"></i>
+                        <span>Public Site</span>
+                    </a>
+
+                    <!-- Admin Notifications Dropdown -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="tl-icon-btn"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Admin notifications ({{ unread_notifications_count }} unread)">
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            {% if unread_notifications_count %}
+                                <span class="tl-notif-dot">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end tl-dash-dropdown-menu tl-notif-dropdown-menu">
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light-subtle">
+                                <span class="fw-semibold small text-navy">Admin Alerts</span>
+                                {% if unread_notifications_count %}
+                                    <form method="post" action="{% url 'admin_dashboard:notifications_read_all' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">
+                                            Mark all read
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            <div class="p-2 d-flex flex-column gap-1" style="max-height: 300px; overflow-y: auto;">
+                                {% for notif in topbar_notifications %}
+                                    <a href="{{ notif.action_url|default:'/admin-dashboard/notifications/' }}"
+                                       class="dropdown-item rounded-2 py-2 {% if not notif.is_read %}bg-primary-subtle bg-opacity-25{% endif %}">
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <span class="fw-semibold small text-wrap">{{ notif.title }}</span>
+                                            {% if not notif.is_read %}
+                                                <span class="badge rounded-pill bg-primary" style="font-size: 0.62rem;">New</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="small text-muted text-truncate">{{ notif.message }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ notif.created_at|timesince }} ago</div>
+                                    </a>
+                                {% empty %}
+                                    <div class="p-3 text-center small text-muted">No admin notifications yet.</div>
+                                {% endfor %}
+                            </div>
+                            <div class="border-top p-2 text-center">
+                                <a href="{% url 'admin_dashboard:notifications' %}" class="small fw-semibold text-decoration-none">
+                                    Open notifications &amp; announcements
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Profile Dropdown -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Administrator menu">
+                            <span class="tl-avatar-monogram" aria-hidden="true">{{ admin_initials }}</span>
+                            <span class="d-none d-xl-inline text-start">
+                                <span class="d-block fw-semibold small text-dark lh-sm">{{ admin_display_name }}</span>
+                                <span class="d-block text-muted" style="font-size: 0.72rem;">Administrator</span>
+                            </span>
+                            <i class="bi bi-chevron-down small text-muted d-none d-sm-inline" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end tl-dash-dropdown-menu">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'admin_dashboard:overview' %}">
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i>
+                                    <span>Admin Overview</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'admin_dashboard:analytics' %}">
+                                    <i class="bi bi-graph-up-arrow" aria-hidden="true"></i>
+                                    <span>Platform Analytics</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'admin_dashboard:settings' %}">
+                                    <i class="bi bi-sliders" aria-hidden="true"></i>
+                                    <span>Settings &amp; Audit Logs</span>
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                        <span>Sign Out</span>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <main id="admin-main-content" class="tl-dash-content">
+                {% if messages %}
+                    <div class="mb-3" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show tl-alert mb-2" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block dashboard_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

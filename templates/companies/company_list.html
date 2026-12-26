@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Browse Companies — Talinkra{% endblock %}
+{% block meta_description %}Explore registered companies and active hiring teams on Talinkra.{% endblock %}
+
+{% block content %}
+<section class="tl-page-header">
+    <div class="container">
+        <span class="tl-eyebrow tl-eyebrow--teal mb-2">Employers</span>
+        <h1 class="h2 mb-2">Explore Companies on Talinkra</h1>
+        <p class="tl-section-subtitle mb-0">
+            Browse registered hiring organizations and inspect their open roles.
+        </p>
+    </div>
+</section>
+
+<section class="tl-section pt-4">
+    <div class="container">
+
+        {% if companies %}
+            <div class="row g-4">
+                {% for company in companies %}
+                    <div class="col-md-6 col-lg-4">
+                        {% include 'components/company_card.html' with company=company %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            {% url 'core:home' as home_url %}
+            {% url 'accounts:register' as register_url %}
+            {% include 'components/empty_state.html' with icon='bi-buildings' title='No companies registered yet' description='Registered employer profiles will appear here automatically once added to the database.' cta_url=home_url cta_label='Back to Home' secondary_url=register_url secondary_label='Employer Sign Up' %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

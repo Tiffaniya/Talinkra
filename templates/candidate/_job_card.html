@@ -1,0 +1,84 @@
+<article class="tl-card tl-card--interactive tl-job-card h-100 d-flex flex-column p-4" data-job-id="{{ job.pk }}">
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            {% if job.company.logo %}
+                <img src="{{ job.company.logo.url }}"
+                     alt="{{ job.company.name }} logo"
+                     class="tl-logo-box tl-logo-box--img"
+                     width="48"
+                     height="48"
+                     loading="lazy">
+            {% else %}
+                <div class="tl-logo-box tl-logo-box--monogram" aria-hidden="true">
+                    {{ job.company.initials }}
+                </div>
+            {% endif %}
+            <div class="min-w-0">
+                <p class="tl-company-name mb-0 text-truncate">{{ job.company.name }}</p>
+                <p class="tl-job-meta-sub mb-0 text-truncate">
+                    <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ job.location_display }}
+                </p>
+            </div>
+        </div>
+        <form method="post" action="{% url 'candidate:toggle_save_job' job.slug %}" class="flex-shrink-0">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            {% if job.pk in saved_job_ids %}
+                <button type="submit"
+                        class="btn-tl btn-tl-outline btn-tl-sm border-primary text-primary"
+                        title="Remove from saved jobs"
+                        aria-label="Remove {{ job.title }} from saved jobs">
+                    <i class="bi bi-bookmark-fill" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">Saved</span>
+                </button>
+            {% else %}
+                <button type="submit"
+                        class="btn-tl btn-tl-outline btn-tl-sm"
+                        title="Save job"
+                        aria-label="Save {{ job.title }}">
+                    <i class="bi bi-bookmark" aria-hidden="true"></i>
+                    <span class="d-none d-sm-inline">Save Job</span>
+                </button>
+            {% endif %}
+        </form>
+    </div>
+
+    <h3 class="h5 tl-job-title mb-2">
+        <a href="{% url 'candidate:job_detail' job.slug %}" class="text-decoration-none">
+            {{ job.title }}
+        </a>
+    </h3>
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="tl-badge tl-badge--neutral">
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ job.get_employment_type_display }}
+        </span>
+        <span class="tl-badge tl-badge--blue">
+            <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>{{ job.get_experience_level_display }}
+        </span>
+        {% if job.is_remote %}
+            <span class="tl-badge tl-badge--teal">Remote</span>
+        {% endif %}
+        {% if applied_job_ids and job.pk in applied_job_ids %}
+            <span class="tl-badge tl-badge--teal">
+                <i class="bi bi-check-circle me-1" aria-hidden="true"></i>Applied
+            </span>
+        {% endif %}
+    </div>
+
+    {% if job.salary_display %}
+        <div class="tl-salary-pill mb-3">
+            <i class="bi bi-cash-stack me-1" aria-hidden="true"></i>{{ job.salary_display }}
+        </div>
+    {% endif %}
+
+    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+        <span class="small text-muted">
+            {% if job.category %}{{ job.category.name }}{% else %}General{% endif %}
+        </span>
+        <a href="{% url 'candidate:job_detail' job.slug %}" class="btn-tl btn-tl-outline btn-tl-sm">
+            View Details
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</article>

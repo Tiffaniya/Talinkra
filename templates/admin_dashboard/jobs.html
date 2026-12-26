@@ -1,0 +1,137 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Job Management — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Job Management{% endblock %}
+{% block page_subheading %}Search, filter, inspect, moderate, close, or delete job postings across Talinkra.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <form method="get" action="{% url 'admin_dashboard:jobs' %}" class="row g-2 align-items-end">
+        <div class="col-md-4 col-lg-3">
+            <label for="id_aj_q" class="form-label tl-form-label">Search Title or Company</label>
+            <input type="text" id="id_aj_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="e.g. Django, Northstar">
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="id_aj_status" class="form-label tl-form-label">Job Status</label>
+            <select id="id_aj_status" name="status" class="form-select tl-input">
+                <option value="">All</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="id_aj_mod" class="form-label tl-form-label">Moderation</label>
+            <select id="id_aj_mod" name="moderation_status" class="form-select tl-input">
+                <option value="">All</option>
+                {% for val, label in moderation_choices %}
+                    <option value="{{ val }}" {% if selected_moderation == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+            <label for="id_aj_cat" class="form-label tl-form-label">Category</label>
+            <select id="id_aj_cat" name="category" class="form-select tl-input">
+                <option value="">All</option>
+                {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-1">
+            <label for="id_aj_mode" class="form-label tl-form-label">Mode</label>
+            <select id="id_aj_mode" name="work_mode" class="form-select tl-input">
+                <option value="">Any</option>
+                {% for val, label in work_modes %}
+                    <option value="{{ val }}" {% if selected_work_mode == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-2 d-flex gap-2">
+            <button type="submit" class="btn-tl btn-tl-primary flex-grow-1">Filter</button>
+            {% if has_filters %}
+                <a href="{% url 'admin_dashboard:jobs' %}" class="btn-tl btn-tl-ghost">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+    <div class="small text-muted mt-3">Showing <strong>{{ total_results }}</strong> job posting{{ total_results|pluralize }}.</div>
+</div>
+
+{% if jobs %}
+    <div class="tl-card overflow-hidden d-none d-lg-block mb-4" data-tl-dash-card>
+        <div class="table-responsive">
+            <table class="table tl-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Job &amp; Company</th>
+                        <th>Category / Mode</th>
+                        <th>Apps</th>
+                        <th>Job Status</th>
+                        <th>Moderation</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="fw-semibold text-decoration-none d-block">{{ job.title }}</a>
+                                <span class="small text-muted">{{ job.company.name }} &middot; {{ job.created_at|date:"M j, Y" }}</span>
+                            </td>
+                            <td class="small">
+                                {{ job.category.name|default:"General" }}
+                                <div class="text-muted">{{ job.get_work_mode_display }}</div>
+                            </td>
+                            <td class="small fw-semibold">{{ job.applications_count }}</td>
+                            <td><span class="tl-status-badge tl-status--{{ job.status }}">{{ job.get_status_display }}</span></td>
+                            <td><span class="tl-status-badge tl-status--{{ job.moderation_status }}">{{ job.get_moderation_status_display }}</span></td>
+                            <td class="text-end pe-4">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Inspect</a>
+                                    <a href="{% url 'admin_dashboard:job_delete' job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm text-danger" title="Delete job"><i class="bi bi-trash3"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-lg-none d-flex flex-column gap-3 mb-4">
+        {% for job in jobs %}
+            <div class="tl-card p-3" data-tl-dash-card>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="fw-semibold text-decoration-none">{{ job.title }}</a>
+                        <div class="small text-muted">{{ job.company.name }} &middot; {{ job.applications_count }} apps</div>
+                    </div>
+                    <span class="tl-status-badge tl-status--{{ job.moderation_status }}">{{ job.get_moderation_status_display }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'admin_dashboard:job_detail' job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Inspect</a>
+                    <a href="{% url 'admin_dashboard:job_delete' job.pk %}" class="btn-tl btn-tl-outline btn-tl-sm text-danger">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Admin jobs pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No jobs match your filters.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,67 @@
+<article class="tl-card tl-card--interactive tl-job-card h-100 d-flex flex-column p-4" data-job-id="{{ job.pk }}" data-tl-tilt>
+    <div class="d-flex align-items-start justify-content-between gap-3 mb-3">
+        <div class="d-flex align-items-center gap-3 min-w-0">
+            {% if job.company.logo %}
+                <img src="{{ job.company.logo.url }}"
+                     alt="{{ job.company.name }} logo"
+                     class="tl-logo-box tl-logo-box--img"
+                     width="48"
+                     height="48"
+                     loading="lazy">
+            {% else %}
+                <div class="tl-logo-box tl-logo-box--monogram" aria-hidden="true">
+                    {{ job.company.initials }}
+                </div>
+            {% endif %}
+            <div class="min-w-0">
+                <p class="tl-company-name mb-0 text-truncate">{{ job.company.name }}</p>
+                <p class="tl-job-meta-sub mb-0 text-truncate">
+                    <i class="bi bi-geo-alt me-1" aria-hidden="true"></i>{{ job.location_display }}
+                </p>
+            </div>
+        </div>
+        {% if job.work_mode == 'remote' or job.is_remote %}
+            <span class="tl-badge tl-badge--teal flex-shrink-0">Remote</span>
+        {% elif job.work_mode == 'hybrid' %}
+            <span class="tl-badge tl-badge--blue flex-shrink-0">Hybrid</span>
+        {% else %}
+            <span class="tl-badge tl-badge--neutral flex-shrink-0">On-site</span>
+        {% endif %}
+    </div>
+
+    <h3 class="h5 tl-job-title mb-2">
+        <a href="{{ job.get_absolute_url }}" class="stretched-link-safe text-decoration-none">
+            {{ job.title }}
+        </a>
+    </h3>
+
+    <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="tl-badge tl-badge--neutral">
+            <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ job.get_employment_type_display }}
+        </span>
+        <span class="tl-badge tl-badge--blue">
+            <i class="bi bi-bar-chart me-1" aria-hidden="true"></i>{{ job.get_experience_level_display }}
+        </span>
+    </div>
+
+    <p class="small text-muted mb-3">
+        {{ job.description|truncatewords:22 }}
+    </p>
+
+    {% if job.salary_display %}
+        <div class="tl-salary-pill mb-3">
+            <i class="bi bi-cash-stack me-1" aria-hidden="true"></i>{{ job.salary_display }}
+        </div>
+    {% endif %}
+
+    <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+        <span class="small text-muted">
+            {% if job.category %}{{ job.category.name }}{% else %}General{% endif %}
+            &middot; {{ job.created_at|date:"M j, Y" }}
+        </span>
+        <a href="{{ job.get_absolute_url }}" class="btn-tl btn-tl-outline btn-tl-sm">
+            View Details
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </a>
+    </div>
+</article>

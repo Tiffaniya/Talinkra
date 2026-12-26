@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms and Conditions — Talinkra{% endblock %}
+{% block meta_description %}Review the Terms and Conditions governing candidate profiles, employer job postings, and fair platform usage on Talinkra.{% endblock %}
+
+{% block content %}
+<section class="tl-page-header">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 820px;">
+            <span class="tl-eyebrow mb-2">Platform Terms</span>
+            <h1 class="h2 mb-2">Terms and Conditions</h1>
+            <p class="small text-muted mb-0">Guidelines for using the Talinkra recruitment platform.</p>
+        </div>
+    </div>
+</section>
+
+<section class="tl-section pt-4">
+    <div class="container">
+        <div class="mx-auto" style="max-width: 820px;">
+
+            <div class="tl-card p-4 p-md-5 d-flex flex-column gap-4">
+                <section>
+                    <h2 class="h5 mb-2">1. Account Eligibility &amp; Roles</h2>
+                    <p class="small text-muted mb-0">
+                        Users register on Talinkra either as a Candidate seeking opportunities or as an Employer representing a hiring organization. You are responsible for maintaining the confidentiality of your password and ensuring account information remains accurate.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">2. Candidate Responsibilities</h2>
+                    <p class="small text-muted mb-0">
+                        Candidates agree to provide truthful career histories, qualifications, and valid PDF resumes belonging to themselves. Duplicate applications to the same job opening are not permitted, and candidates may withdraw eligible applications before final hiring decisions according to platform rules.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">3. Employer &amp; Job Posting Standards</h2>
+                    <p class="small text-muted mb-0">
+                        Employers may manage only companies and job postings owned by their account. Job listings must represent genuine openings with accurate descriptions, locations, and status updates. Candidate resumes and personal details accessed through applications may be used solely for recruitment evaluation.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">4. Acceptable Use</h2>
+                    <p class="small text-muted mb-0">
+                        Automated scraping, unauthorized file access attempts, impersonation of employers, uploading malicious payloads disguised as PDFs or images, or disrupting platform availability is strictly prohibited.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="h5 mb-2">5. Contact</h2>
+                    <p class="small text-muted mb-0">
+                        For support or policy questions, reach us on the
+                        <a href="{% url 'core:contact' %}" class="fw-semibold text-decoration-none">Contact Us</a> page or at
+                        <a href="mailto:support@talinkra.com" class="fw-semibold text-decoration-none">support@talinkra.com</a>.
+                    </p>
+                </section>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

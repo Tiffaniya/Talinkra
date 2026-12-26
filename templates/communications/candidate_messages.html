@@ -1,0 +1,61 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Messages — Candidate Dashboard — Talinkra{% endblock %}
+{% block page_heading %}Messages{% endblock %}
+{% block page_subheading %}Private conversations with hiring employers tied to your submitted applications.{% endblock %}
+
+{% block dashboard_content %}
+{% if conversations %}
+    <div class="d-flex flex-column gap-3 mb-4">
+        {% for conv in conversations %}
+            <a href="{% url 'candidate:message_detail' conv.pk %}" class="tl-card tl-card--interactive p-4 text-decoration-none text-body" data-tl-dash-card>
+                <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                    <div class="min-w-0">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h2 class="h6 mb-0 text-navy">{{ conv.job.title }}</h2>
+                            <span class="tl-status-badge tl-status--{{ conv.application.status }}">{{ conv.application.get_status_display }}</span>
+                            {% if conv.unread_count %}
+                                <span class="tl-badge tl-badge--blue">{{ conv.unread_count }} unread</span>
+                            {% endif %}
+                        </div>
+                        <div class="small text-muted">
+                            <strong>{{ conv.job.company.name }}</strong>
+                            &middot; {{ conv.total_messages }} message{{ conv.total_messages|pluralize }}
+                        </div>
+                    </div>
+                    <div class="small text-muted flex-shrink-0">
+                        {% if conv.last_message_at %}
+                            Updated {{ conv.last_message_at|timesince }} ago
+                        {% else %}
+                            Started {{ conv.created_at|date:"M j, Y" }}
+                        {% endif %}
+                    </div>
+                </div>
+            </a>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Candidate conversations pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center" data-tl-dash-card>
+        <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true"><i class="bi bi-chat-dots"></i></div>
+        <h2 class="h5 mb-2">No conversations yet</h2>
+        <p class="small text-muted mb-3">Open any submitted application in your Applications list to message the hiring team securely.</p>
+        <a href="{% url 'candidate:applications' %}" class="btn-tl btn-tl-outline btn-tl-sm">View Applications</a>
+    </div>
+{% endif %}
+{% endblock %}

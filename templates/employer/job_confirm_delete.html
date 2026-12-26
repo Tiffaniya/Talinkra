@@ -1,0 +1,36 @@
+{% extends 'employer/base_dashboard.html' %}
+
+{% block title %}Delete Job — {{ job.title }} — Talinkra{% endblock %}
+{% block page_heading %}Delete Job Posting{% endblock %}
+{% block page_subheading %}Confirm permanent removal of this job listing.{% endblock %}
+
+{% block dashboard_content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="tl-card p-4 p-md-5" data-tl-form-enter>
+            <div class="tl-empty-icon mx-auto mb-3 text-danger" aria-hidden="true">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <h2 class="h4 text-center mb-2">Delete "{{ job.title }}"?</h2>
+            <p class="small text-muted text-center mb-4">
+                This action permanently removes the job posting from <strong>{{ company.name }}</strong>
+                {% if applications_count %}
+                    along with <strong>{{ applications_count }}</strong> associated application record{{ applications_count|pluralize }}.
+                {% else %}
+                    (no candidate applications have been submitted yet).
+                {% endif %}
+                If you only want to hide it from candidates, you can deactivate or close it instead.
+            </p>
+
+            <form method="post" class="d-flex flex-wrap justify-content-center gap-2">
+                {% csrf_token %}
+                <a href="{% url 'employer:jobs' %}" class="btn-tl btn-tl-outline">Cancel</a>
+                <button type="submit" class="btn btn-danger px-4">
+                    <i class="bi bi-trash3 me-1" aria-hidden="true"></i>
+                    <span>Confirm Delete</span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

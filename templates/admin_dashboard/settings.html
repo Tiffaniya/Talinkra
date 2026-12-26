@@ -1,0 +1,83 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Platform Settings & Audit Log — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Settings &amp; Audit Log{% endblock %}
+{% block page_subheading %}Configure moderation workflows, communication toggles, and inspect administrative audit logs.{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-1">Platform Governance Settings</h2>
+            <p class="small text-muted mb-4">Changes apply immediately across employer publishing, job reporting, and direct messaging.</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-check form-switch mb-3">
+                    {{ form.require_job_approval }}
+                    <label class="form-check-label fw-medium small" for="{{ form.require_job_approval.id_for_label }}">
+                        Require admin approval before newly published jobs appear publicly
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    {{ form.require_verified_company_to_publish }}
+                    <label class="form-check-label fw-medium small" for="{{ form.require_verified_company_to_publish.id_for_label }}">
+                        Require company verification before jobs publish without review
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    {{ form.allow_job_reporting }}
+                    <label class="form-check-label fw-medium small" for="{{ form.allow_job_reporting.id_for_label }}">
+                        Allow authenticated users to report suspicious jobs
+                    </label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    {{ form.allow_candidate_employer_messaging }}
+                    <label class="form-check-label fw-medium small" for="{{ form.allow_candidate_employer_messaging.id_for_label }}">
+                        Enable candidate-employer application messaging
+                    </label>
+                </div>
+                <div class="mb-4">
+                    <label for="{{ form.maintenance_notice.id_for_label }}" class="form-label tl-form-label">Platform Banner Notice</label>
+                    {{ form.maintenance_notice }}
+                </div>
+                <button type="submit" class="btn-tl btn-tl-primary w-100">Save Settings</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h5 mb-3">Recent Admin Audit Log</h2>
+            {% if audit_logs %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Admin</th>
+                                <th>Action</th>
+                                <th>Target</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in audit_logs %}
+                                <tr>
+                                    <td class="small text-muted text-nowrap">{{ log.created_at|date:"M j, H:i" }}</td>
+                                    <td class="small fw-medium">{{ log.actor.username|default:"system" }}</td>
+                                    <td class="small"><span class="tl-badge tl-badge--neutral">{{ log.get_action_type_display }}</span></td>
+                                    <td class="small">
+                                        <div class="fw-semibold">{{ log.target_repr }}</div>
+                                        {% if log.details %}<div class="text-muted">{{ log.details|truncatechars:85 }}</div>{% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No administrative actions logged yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

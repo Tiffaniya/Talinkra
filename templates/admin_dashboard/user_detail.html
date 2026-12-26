@@ -1,0 +1,100 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}User Details — {{ target_user.username }} — Talinkra{% endblock %}
+{% block page_heading %}User Account: {{ target_user.get_full_name|default:target_user.username }}{% endblock %}
+{% block page_subheading %}Inspect registration metadata, company link, and edit permitted profile fields.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3">
+    <a href="{% url 'admin_dashboard:users' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Users</span>
+    </a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Account Summary</h2>
+                <span class="tl-status-badge {% if target_user.is_active %}tl-status--verified{% else %}tl-status--rejected{% endif %}">
+                    {% if target_user.is_active %}Active{% else %}Deactivated{% endif %}
+                </span>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-5 text-muted">Username</dt>
+                <dd class="col-7 fw-medium">@{{ target_user.username }}</dd>
+                <dt class="col-5 text-muted">Email</dt>
+                <dd class="col-7">{{ target_user.email|default:"—" }}</dd>
+                <dt class="col-5 text-muted">Role</dt>
+                <dd class="col-7">
+                    {% if target_user.is_superuser %}Superuser
+                    {% elif target_profile %}{{ target_profile.get_role_display }}
+                    {% else %}Standard{% endif %}
+                </dd>
+                <dt class="col-5 text-muted">Registered</dt>
+                <dd class="col-7">{{ target_user.date_joined|date:"M j, Y, g:i A" }}</dd>
+                <dt class="col-5 text-muted">Last Login</dt>
+                <dd class="col-7">{{ target_user.last_login|date:"M j, Y, g:i A"|default:"Never" }}</dd>
+                <dt class="col-5 text-muted">Applications</dt>
+                <dd class="col-7">{{ applications_count }}</dd>
+                {% if target_company %}
+                    <dt class="col-5 text-muted">Company</dt>
+                    <dd class="col-7">
+                        <a href="{% url 'admin_dashboard:company_detail' target_company.pk %}" class="fw-semibold text-decoration-none">
+                            {{ target_company.name }}
+                        </a>
+                    </dd>
+                {% endif %}
+            </dl>
+
+            {% if target_user.pk != request.user.pk %}
+                <hr class="my-3">
+                <form method="post" action="{% url 'admin_dashboard:user_toggle_active' target_user.pk %}" onsubmit="return confirm('Confirm changing account status for {{ target_user.username|escapejs }}?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn-tl {% if target_user.is_active %}btn-tl-danger{% else %}btn-tl-teal{% endif %} w-100">
+                        {% if target_user.is_active %}Deactivate Account{% else %}Reactivate Account{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <h2 class="h5 mb-1">Edit Permitted Information</h2>
+            <p class="small text-muted mb-4">Only non-credential profile details can be modified here. Passwords are never displayed or edited.</p>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.first_name.id_for_label }}" class="form-label tl-form-label">First Name</label>
+                        {{ form.first_name }}
+                        {% for error in form.first_name.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.last_name.id_for_label }}" class="form-label tl-form-label">Last Name</label>
+                        {{ form.last_name }}
+                        {% for error in form.last_name.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.email.id_for_label }}" class="form-label tl-form-label">Email Address</label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                    <div class="col-md-6">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label tl-form-label">Phone Number</label>
+                        {{ form.phone_number }}
+                        {% for error in form.phone_number.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+                    </div>
+                </div>
+                <div class="mt-4 d-flex justify-content-end">
+                    <button type="submit" class="btn-tl btn-tl-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

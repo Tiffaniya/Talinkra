@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — Talinkra{% endblock %}
+{% block meta_description %}Learn how Talinkra connects job seekers and hiring teams through transparent job discovery, structured profiles, and role-based workflows.{% endblock %}
+
+{% block content %}
+<section class="tl-page-header">
+    <div class="container">
+        <span class="tl-eyebrow mb-2">About Talinkra</span>
+        <h1 class="h1 mb-2">Where Talent Meets Opportunity.</h1>
+        <p class="tl-section-subtitle mb-0">
+            A modern recruitment SaaS connecting job seekers and verified hiring teams with clarity and trust.
+        </p>
+    </div>
+</section>
+
+<section class="tl-section pt-4">
+    <div class="container">
+        <div class="row align-items-center g-4 g-lg-5 mb-5">
+            <div class="col-lg-7">
+                <p class="lead text-muted mb-3">
+                    Talinkra is a focused recruitment platform built to give candidates and employers a clear, structured hiring experience without clutter.
+                </p>
+                <p class="text-muted mb-4">
+                    Job seekers manage their career profiles, PDF resumes, skills, education, work experience, and live application timelines from one dedicated workspace. Hiring teams register verified company profiles, publish roles with transparent criteria, review submitted applications, and keep candidates updated at every stage.
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{% url 'jobs:list' %}" class="btn-tl btn-tl-primary">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <span>Browse Open Jobs</span>
+                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'accounts:dashboard' %}" class="btn-tl btn-tl-outline">Go to Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'accounts:register' %}" class="btn-tl btn-tl-outline">Create an Account</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="tl-card p-4 p-md-5">
+                    <h2 class="h5 mb-3">Live Platform Activity</h2>
+                    <div class="row g-3">
+                        {% for stat in platform_stats %}
+                            <div class="col-6">
+                                <div class="p-3 rounded-3 border bg-light-subtle h-100">
+                                    <div class="tl-stat-number fs-3 mb-1">{{ stat.value }}</div>
+                                    <div class="small fw-semibold text-dark">{{ stat.label }}</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <span class="tl-feature-icon mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+                    <h2 class="h5 mb-2">Privacy-First Documents</h2>
+                    <p class="small text-muted mb-0">
+                        Candidate PDF resumes are stored outside public media directories and served only to the owning candidate and employers evaluating their submitted applications.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <span class="tl-feature-icon mb-3"><i class="bi bi-kanban" aria-hidden="true"></i></span>
+                    <h2 class="h5 mb-2">Transparent Tracking</h2>
+                    <p class="small text-muted mb-0">
+                        Every application keeps an auditable status history and snapshot of the submitted resume so candidates always know where their application stands.
+                    </p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <span class="tl-feature-icon mb-3"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+                    <h2 class="h5 mb-2">Role-Based Workspaces</h2>
+                    <p class="small text-muted mb-0">
+                        Candidates and employers operate in separate, permission-enforced dashboards tailored to job discovery or candidate pipeline review.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

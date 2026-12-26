@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Employer Dashboard — Talinkra{% endblock %}</title>
+    {% include 'components/favicon.html' %}
+
+    <!-- Google Fonts: Fira Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" crossorigin="anonymous">
+
+    <!-- Talinkra Design System & Dashboard Styles -->
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="tl-dash-body">
+    <a href="#employer-main-content" class="tl-skip-link">Skip to dashboard content</a>
+
+    <div class="tl-dash-shell">
+        <div class="tl-sidebar-backdrop" data-tl-sidebar-backdrop aria-hidden="true"></div>
+
+        <!-- Left Sidebar Navigation -->
+        <aside class="tl-dash-sidebar" data-tl-sidebar aria-label="Employer sidebar navigation">
+            <div class="tl-dash-sidebar-header">
+                <div class="tl-dash-brand-stack">
+                    {% include 'components/brand_logo.html' with logo_variant='sidebar' logo_surface='dark' %}
+                    <span class="tl-dash-role-pill tl-dash-role-pill--blue">Employer</span>
+                </div>
+                <button type="button"
+                        class="btn btn-sm btn-outline-light d-lg-none"
+                        data-tl-sidebar-close
+                        aria-label="Close sidebar menu">
+                    <i class="bi bi-x-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <nav class="tl-dash-nav">
+                <div class="tl-dash-nav-label">Workspace</div>
+                <a href="{% url 'employer:dashboard' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'overview' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+                        <span>Dashboard</span>
+                    </span>
+                </a>
+
+                <div class="tl-dash-nav-label">Company</div>
+                {% if company %}
+                    <a href="{% url 'employer_company:detail' %}"
+                       class="tl-dash-nav-link {% if active_nav == 'company' %}is-active{% endif %}"
+                       data-tl-sidebar-item>
+                        <span class="tl-dash-nav-link-main">
+                            <i class="bi bi-building-gear" aria-hidden="true"></i>
+                            <span>Company Profile</span>
+                        </span>
+                    </a>
+                    <a href="{% url 'employer_company:logo' %}"
+                       class="tl-dash-nav-link {% if active_nav == 'logo' %}is-active{% endif %}"
+                       data-tl-sidebar-item>
+                        <span class="tl-dash-nav-link-main">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Company Logo</span>
+                        </span>
+                    </a>
+                    <a href="{{ company.get_absolute_url }}"
+                       class="tl-dash-nav-link"
+                       data-tl-sidebar-item>
+                        <span class="tl-dash-nav-link-main">
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                            <span>Public Page</span>
+                        </span>
+                    </a>
+                {% else %}
+                    <a href="{% url 'employer_company:register' %}"
+                       class="tl-dash-nav-link {% if active_nav == 'company' %}is-active{% endif %}"
+                       data-tl-sidebar-item>
+                        <span class="tl-dash-nav-link-main">
+                            <i class="bi bi-building-add" aria-hidden="true"></i>
+                            <span>Register Company</span>
+                        </span>
+                    </a>
+                {% endif %}
+
+                <div class="tl-dash-nav-label">Hiring Pipeline</div>
+                <a href="{% url 'employer:jobs' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'jobs' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-briefcase" aria-hidden="true"></i>
+                        <span>Posted Jobs</span>
+                    </span>
+                    <span class="tl-dash-nav-count">{{ nav_jobs_count }}</span>
+                </a>
+                {% if company %}
+                    <a href="{% url 'employer:job_create' %}"
+                       class="tl-dash-nav-link"
+                       data-tl-sidebar-item>
+                        <span class="tl-dash-nav-link-main">
+                            <i class="bi bi-plus-circle" aria-hidden="true"></i>
+                            <span>Post a Job</span>
+                        </span>
+                    </a>
+                {% endif %}
+                <a href="{% url 'employer:applications' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'applications' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        <span>Applications</span>
+                    </span>
+                    <span class="tl-dash-nav-count">{{ nav_applications_count }}</span>
+                </a>
+
+                <div class="tl-dash-nav-label">Communication</div>
+                <a href="{% url 'employer:messages' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'messages' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                        <span>Messages</span>
+                    </span>
+                    {% if unread_messages_count %}
+                        <span class="tl-dash-nav-count tl-dash-nav-count--alert">{{ unread_messages_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{% url 'employer:notifications' %}"
+                   class="tl-dash-nav-link {% if active_nav == 'notifications' %}is-active{% endif %}"
+                   data-tl-sidebar-item>
+                    <span class="tl-dash-nav-link-main">
+                        <i class="bi bi-bell" aria-hidden="true"></i>
+                        <span>Notifications</span>
+                    </span>
+                    {% if unread_notifications_count %}
+                        <span class="tl-dash-nav-count">{{ unread_notifications_count }}</span>
+                    {% endif %}
+                </a>
+            </nav>
+
+            <div class="tl-dash-sidebar-footer">
+                <div class="tl-dash-user-mini">
+                    {% if company and company.logo %}
+                        <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="tl-avatar" width="40" height="40">
+                    {% else %}
+                        <span class="tl-avatar-monogram" aria-hidden="true">
+                            {% if company %}{{ company.initials }}{% else %}{{ employer_initials }}{% endif %}
+                        </span>
+                    {% endif %}
+                    <div class="min-w-0">
+                        <div class="text-white fw-semibold small text-truncate">
+                            {% if company %}{{ company.name }}{% else %}{{ employer_display_name }}{% endif %}
+                        </div>
+                        <div class="text-white-50 small text-truncate" style="font-size: 0.74rem;">
+                            {{ request.user.email|default:request.user.username }}
+                        </div>
+                    </div>
+                </div>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="tl-dash-signout-btn">
+                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                        <span>Sign Out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="tl-dash-main">
+            <!-- Top Navigation Bar -->
+            <header class="tl-dash-topbar">
+                <div class="d-flex align-items-center gap-3 min-w-0">
+                    <button type="button"
+                            class="tl-icon-btn d-lg-none"
+                            data-tl-sidebar-open
+                            aria-label="Open navigation sidebar"
+                            aria-expanded="false">
+                        <i class="bi bi-list fs-5" aria-hidden="true"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h1 class="h5 mb-0 text-truncate">{% block page_heading %}Employer Dashboard{% endblock %}</h1>
+                        <p class="small text-muted mb-0 d-none d-sm-block text-truncate">
+                            {% block page_subheading %}Manage your organization profile, job openings, and hiring pipeline.{% endblock %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 gap-sm-3 flex-shrink-0">
+                    <a href="{% url 'core:home' %}" class="btn-tl btn-tl-outline btn-tl-sm d-none d-md-inline-flex">
+                        <i class="bi bi-globe2" aria-hidden="true"></i>
+                        <span>Public Site</span>
+                    </a>
+
+                    <!-- Employer Notification Icon + Dropdown -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="tl-icon-btn"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Notifications ({{ unread_notifications_count }} unread)">
+                            <i class="bi bi-bell fs-5" aria-hidden="true"></i>
+                            {% if unread_notifications_count %}
+                                <span class="tl-notif-dot">{{ unread_notifications_count }}</span>
+                            {% endif %}
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-end tl-dash-dropdown-menu tl-notif-dropdown-menu">
+                            <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom bg-light-subtle">
+                                <span class="fw-semibold small text-navy">Notifications</span>
+                                {% if unread_notifications_count %}
+                                    <form method="post" action="{% url 'employer:notifications_read_all' %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">
+                                            Mark all read
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                            <div class="p-2 d-flex flex-column gap-1" style="max-height: 300px; overflow-y: auto;">
+                                {% for notif in topbar_notifications %}
+                                    <a href="{% if notif.action_url %}{{ notif.action_url }}{% elif notif.related_application %}{% url 'employer:application_detail' notif.related_application.pk %}{% elif notif.related_job %}{% url 'employer:job_edit' notif.related_job.pk %}{% else %}{% url 'employer:notifications' %}{% endif %}"
+                                       class="dropdown-item rounded-2 py-2 {% if not notif.is_read %}bg-primary-subtle bg-opacity-25{% endif %}">
+                                        <div class="d-flex align-items-start justify-content-between gap-2">
+                                            <span class="fw-semibold small text-wrap">{{ notif.title }}</span>
+                                            {% if not notif.is_read %}
+                                                <span class="badge rounded-pill bg-primary" style="font-size: 0.62rem;">New</span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="small text-muted text-truncate">{{ notif.message }}</div>
+                                        <div class="text-muted" style="font-size: 0.72rem;">{{ notif.created_at|timesince }} ago</div>
+                                    </a>
+                                {% empty %}
+                                    <div class="p-3 text-center small text-muted">
+                                        No notifications yet.
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="border-top p-2 text-center">
+                                <a href="{% url 'employer:notifications' %}" class="small fw-semibold text-decoration-none">
+                                    View all notifications
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Employer Account Menu -->
+                    <div class="dropdown">
+                        <button type="button"
+                                class="btn p-0 border-0 bg-transparent d-flex align-items-center gap-2"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false"
+                                aria-label="Employer account menu">
+                            {% if company and company.logo %}
+                                <img src="{{ company.logo.url }}"
+                                     alt="{{ company.name }}"
+                                     class="tl-avatar"
+                                     width="40"
+                                     height="40">
+                            {% else %}
+                                <span class="tl-avatar-monogram" aria-hidden="true">
+                                    {% if company %}{{ company.initials }}{% else %}{{ employer_initials }}{% endif %}
+                                </span>
+                            {% endif %}
+                            <span class="d-none d-xl-inline text-start">
+                                <span class="d-block fw-semibold small text-dark lh-sm">{{ employer_display_name }}</span>
+                                <span class="d-block text-muted" style="font-size: 0.72rem;">
+                                    {% if company %}{{ company.name }}{% else %}Employer{% endif %}
+                                </span>
+                            </span>
+                            <i class="bi bi-chevron-down small text-muted d-none d-sm-inline" aria-hidden="true"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end tl-dash-dropdown-menu">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'employer:dashboard' %}">
+                                    <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+                                    <span>Dashboard Overview</span>
+                                </a>
+                            </li>
+                            {% if company %}
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'employer_company:detail' %}">
+                                        <i class="bi bi-building-gear" aria-hidden="true"></i>
+                                        <span>Company Profile</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'employer_company:logo' %}">
+                                        <i class="bi bi-image" aria-hidden="true"></i>
+                                        <span>Company Logo</span>
+                                    </a>
+                                </li>
+                            {% else %}
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'employer_company:register' %}">
+                                        <i class="bi bi-building-add" aria-hidden="true"></i>
+                                        <span>Register Company</span>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'accounts:logout' %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger d-flex align-items-center gap-2">
+                                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                        <span>Sign Out</span>
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Main Content -->
+            <main id="employer-main-content" class="tl-dash-content">
+                {% if messages %}
+                    <div class="mb-3" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show tl-alert mb-2" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% block dashboard_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+    <!-- GSAP -->
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"></script>
+    <!-- Shared Dashboard JS -->
+    <script src="{% static 'js/dashboard.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,61 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Conversation: {{ conversation.job.title }} — Talinkra{% endblock %}
+{% block page_heading %}{{ conversation.job.title }}{% endblock %}
+{% block page_subheading %}Private thread with {{ conversation.job.company.name }}.{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex flex-wrap justify-content-between gap-2">
+    <a href="{% url 'candidate:messages' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Messages</span>
+    </a>
+    <a href="{% url 'candidate:application_detail' conversation.application.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+        View Application ({{ conversation.application.get_status_display }})
+    </a>
+</div>
+
+<div class="tl-card p-4" data-tl-dash-card>
+    {% if page_obj.has_next %}
+        <div class="text-center mb-3">
+            <a href="?page={{ page_obj.next_page_number }}" class="btn-tl btn-tl-outline btn-tl-sm">Load older messages</a>
+        </div>
+    {% endif %}
+
+    <div class="tl-chat-thread mb-4">
+        {% for msg in thread_messages %}
+            <div class="tl-chat-bubble {% if msg.sender_id == request.user.pk %}tl-chat-bubble--outgoing{% else %}tl-chat-bubble--incoming{% endif %}">
+                <div class="fw-semibold small mb-1">
+                    {% if msg.sender_id == request.user.pk %}You{% else %}{{ conversation.job.company.name }}{% endif %}
+                </div>
+                <div>{{ msg.body|linebreaksbr }}</div>
+                <div class="tl-chat-meta">
+                    {{ msg.created_at|date:"M j, Y, g:i A" }}
+                    {% if msg.sender_id == request.user.pk and msg.is_read %} &middot; Read{% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="text-center small text-muted py-4">No messages yet. Start the conversation below.</div>
+        {% endfor %}
+    </div>
+
+    {% if conversation.application.status == 'withdrawn' %}
+        <div class="alert alert-secondary small mb-0">This application has been withdrawn and can no longer receive new messages.</div>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <label for="{{ form.body.id_for_label }}" class="form-label tl-form-label">Reply to {{ conversation.job.company.name }}</label>
+                {{ form.body }}
+                {% for error in form.body.errors %}<div class="tl-field-error">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn-tl btn-tl-primary">
+                    <i class="bi bi-send" aria-hidden="true"></i>
+                    <span>Send Message</span>
+                </button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

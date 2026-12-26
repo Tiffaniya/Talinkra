@@ -1,0 +1,230 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}My Profile — Talinkra{% endblock %}
+{% block page_heading %}My Profile{% endblock %}
+{% block page_subheading %}Manage your personal information, headline, photo, and career summary.{% endblock %}
+
+{% block dashboard_content %}
+<div class="row g-4">
+    <!-- Edit Profile Form -->
+    <div class="col-lg-8">
+        <div class="tl-card p-4" data-tl-form-enter>
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    {% if candidate_profile.profile_photo %}
+                        <img src="{{ candidate_profile.profile_photo.url }}"
+                             alt="{{ candidate_display_name }}"
+                             class="tl-avatar tl-avatar--lg"
+                             width="84"
+                             height="84">
+                    {% else %}
+                        <span class="tl-avatar-monogram tl-avatar-monogram--lg" aria-hidden="true">
+                            {{ candidate_initials }}
+                        </span>
+                    {% endif %}
+                    <div>
+                        <h2 class="h5 mb-1">{{ candidate_display_name }}</h2>
+                        <p class="small text-muted mb-1">
+                            {{ candidate_profile.headline|default:"Add a professional headline" }}
+                        </p>
+                        <span class="tl-badge tl-badge--blue">{{ completion.percentage }}% Profile Complete</span>
+                    </div>
+                </div>
+                {% if candidate_profile.profile_photo %}
+                    <form method="post" action="{% url 'candidate:profile_remove_photo' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                            <span>Remove Photo</span>
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger tl-form-alert mb-3">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="{{ form.full_name.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.full_name.label }}
+                        </label>
+                        {{ form.full_name }}
+                        {% for error in form.full_name.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.email.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.email.label }}
+                        </label>
+                        {{ form.email }}
+                        {% for error in form.email.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.phone_number.label }}
+                        </label>
+                        {{ form.phone_number }}
+                        {% for error in form.phone_number.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="{{ form.location.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.location.label }}
+                        </label>
+                        {{ form.location }}
+                        {% for error in form.location.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.headline.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.headline.label }}
+                        </label>
+                        {{ form.headline }}
+                        {% for error in form.headline.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.about.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.about.label }}
+                        </label>
+                        {{ form.about }}
+                        {% for error in form.about.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.linkedin_url.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.linkedin_url.label }}
+                        </label>
+                        {{ form.linkedin_url }}
+                        {% for error in form.linkedin_url.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.portfolio_url.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.portfolio_url.label }}
+                        </label>
+                        {{ form.portfolio_url }}
+                        {% for error in form.portfolio_url.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-md-4">
+                        <label for="{{ form.github_url.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.github_url.label }}
+                        </label>
+                        {{ form.github_url }}
+                        {% for error in form.github_url.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="{{ form.profile_photo.id_for_label }}" class="form-label tl-form-label">
+                            {{ form.profile_photo.label }}
+                        </label>
+                        {{ form.profile_photo }}
+                        <div class="tl-form-help">{{ form.profile_photo.help_text }}</div>
+                        {% for error in form.profile_photo.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top d-flex flex-wrap justify-content-end gap-2">
+                    <a href="{% url 'candidate:dashboard' %}" class="btn-tl btn-tl-outline">Cancel</a>
+                    <button type="submit" class="btn-tl btn-tl-primary">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        <span>Save Profile Changes</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Sections Summary -->
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 mb-0">Skills ({{ skills|length }})</h2>
+                <a href="{% url 'candidate:skills' %}" class="tl-text-link small">Manage</a>
+            </div>
+            {% if skills %}
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in skills %}
+                        <span class="tl-badge tl-badge--neutral">{{ skill.name }}</span>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No skills added yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 mb-0">Education ({{ educations|length }})</h2>
+                <a href="{% url 'candidate:skills' %}#education-section" class="tl-text-link small">Manage</a>
+            </div>
+            {% if educations %}
+                <div class="d-flex flex-column gap-3">
+                    {% for edu in educations %}
+                        <div class="pb-2 border-bottom">
+                            <div class="fw-semibold small">{{ edu.qualification }}</div>
+                            <div class="small text-muted">{{ edu.institution }}</div>
+                            <div class="text-muted" style="font-size: 0.78rem;">
+                                {{ edu.field_of_study }} &middot; {{ edu.start_year }}–{% if edu.end_year %}{{ edu.end_year }}{% else %}Present{% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No education records added yet.</p>
+            {% endif %}
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h6 mb-0">Experience ({{ experiences|length }})</h2>
+                <a href="{% url 'candidate:experience' %}" class="tl-text-link small">Manage</a>
+            </div>
+            {% if experiences %}
+                <div class="d-flex flex-column gap-3">
+                    {% for exp in experiences %}
+                        <div class="pb-2 border-bottom">
+                            <div class="fw-semibold small">{{ exp.job_title }}</div>
+                            <div class="small text-muted">{{ exp.company_name }}</div>
+                            <div class="text-muted" style="font-size: 0.78rem;">
+                                {{ exp.start_date|date:"M Y" }} – {% if exp.is_current %}Present{% else %}{{ exp.end_date|date:"M Y" }}{% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No work experience records added yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

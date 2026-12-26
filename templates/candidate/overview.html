@@ -1,0 +1,287 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Dashboard Overview — Talinkra{% endblock %}
+{% block page_heading %}Welcome back, {{ candidate_display_name }}{% endblock %}
+{% block page_subheading %}Here is your live career progress, application activity, and job matches.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Welcome & Profile Completion Banner -->
+<section class="tl-card p-4 mb-4" data-tl-dash-card>
+    <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+            <span class="tl-eyebrow mb-2">
+                <span class="tl-eyebrow-dot" aria-hidden="true"></span>
+                Candidate Overview
+            </span>
+            <h2 class="h4 mb-1">Hello, {{ candidate_display_name }}</h2>
+            <p class="text-muted small mb-2">
+                {% if candidate_profile.headline %}
+                    {{ candidate_profile.headline }}
+                    {% if candidate_profile.location %} &middot; {{ candidate_profile.location }}{% endif %}
+                {% else %}
+                    Complete your headline, skills, and PDF resume to stand out to hiring teams on Talinkra.
+                {% endif %}
+            </p>
+            <div class="small text-muted mb-3">
+                <i class="bi bi-file-earmark-pdf me-1 text-primary" aria-hidden="true"></i>
+                Resume status:
+                {% if candidate_profile.has_resume %}
+                    <strong class="text-success">Uploaded</strong> ({{ candidate_profile.resume_original_name|default:"PDF Resume" }})
+                {% else %}
+                    <span class="text-warning fw-semibold">Not uploaded yet</span>
+                {% endif %}
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-primary btn-tl-sm">
+                    <i class="bi bi-search" aria-hidden="true"></i>
+                    <span>Search Jobs</span>
+                </a>
+                <a href="{% url 'candidate:profile' %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                    <span>Edit Profile</span>
+                </a>
+                {% if not candidate_profile.has_resume %}
+                    <a href="{% url 'candidate:resume' %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                        <i class="bi bi-upload" aria-hidden="true"></i>
+                        <span>Upload PDF Resume</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="p-3 rounded-3 border bg-light-subtle">
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <span class="fw-semibold small text-navy">Profile Completion</span>
+                    <span class="fw-bold small text-primary">{{ completion.percentage }}%</span>
+                </div>
+                <div class="tl-progress-track mb-2" role="progressbar" aria-valuenow="{{ completion.percentage }}" aria-valuemin="0" aria-valuemax="100">
+                    <div class="tl-progress-fill" data-tl-progress="{{ completion.percentage }}"></div>
+                </div>
+                <div class="small text-muted mb-2">
+                    {{ completion.completed_count }} of {{ completion.total_count }} profile sections completed.
+                </div>
+                {% if completion.missing_items %}
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for item in completion.missing_items|slice:":3" %}
+                            <a href="{% url item.url_name %}" class="tl-badge tl-badge--neutral text-decoration-none">
+                                + {{ item.label }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <span class="tl-badge tl-badge--teal">
+                        <i class="bi bi-patch-check-fill me-1" aria-hidden="true"></i>Profile 100% complete
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Live Database KPI Cards -->
+<section class="row g-3 g-md-4 mb-4" aria-label="Candidate statistics">
+    <div class="col-6 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Total Applications</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ total_applications_count }}">{{ total_applications_count }}</div>
+                <div class="small text-muted mt-1">Submitted roles</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--blue" aria-hidden="true">
+                <i class="bi bi-send-check-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Saved Jobs</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ saved_jobs_count }}">{{ saved_jobs_count }}</div>
+                <div class="small text-muted mt-1">Bookmarked openings</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--navy" aria-hidden="true">
+                <i class="bi bi-bookmark-heart-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Under Review</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ under_review_count }}">{{ under_review_count }}</div>
+                <div class="small text-muted mt-1">Reviewing &amp; shortlisted</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--amber" aria-hidden="true">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Interview Invitations</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ interview_count }}">{{ interview_count }}</div>
+                <div class="small text-muted mt-1">Active interview stages</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--teal" aria-hidden="true">
+                <i class="bi bi-calendar2-check-fill"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recent Applications & Recent Notifications -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-7" data-tl-dash-card>
+        <div class="tl-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0">Recent Applications</h2>
+                <a href="{% url 'candidate:applications' %}" class="tl-text-link small">View all</a>
+            </div>
+
+            {% if recent_applications %}
+                <div class="d-flex flex-column gap-3">
+                    {% for app in recent_applications %}
+                        <div class="p-3 rounded-3 border bg-light-subtle d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+                            <div class="min-w-0">
+                                <a href="{% url 'candidate:application_detail' app.pk %}" class="fw-semibold text-decoration-none d-block text-truncate">
+                                    {{ app.job.title }}
+                                </a>
+                                <div class="small text-muted">
+                                    {{ app.job.company.name }} &middot; Applied {{ app.created_at|date:"M j, Y" }}
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 flex-shrink-0">
+                                <span class="tl-status-badge tl-status--{{ app.status }}">
+                                    {{ app.get_status_display }}
+                                </span>
+                                <a href="{% url 'candidate:application_detail' app.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                                    Details
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 my-auto">
+                    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-send"></i>
+                    </div>
+                    <h3 class="h6 mb-1">No applications submitted yet</h3>
+                    <p class="small text-muted mb-3">
+                        Once you apply to open positions, you can track every status update here.
+                    </p>
+                    <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-primary btn-tl-sm">Explore Jobs</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5" data-tl-dash-card>
+        <div class="tl-card p-4 h-100 d-flex flex-column">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <h2 class="h5 mb-0">Recent Notifications</h2>
+                <a href="{% url 'candidate:notifications' %}" class="tl-text-link small">Inbox</a>
+            </div>
+
+            {% if recent_notifications %}
+                <div class="d-flex flex-column gap-2">
+                    {% for notif in recent_notifications %}
+                        <div class="tl-notif-item {% if not notif.is_read %}is-unread{% endif %} p-3">
+                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                                <div class="fw-semibold small">{{ notif.title }}</div>
+                                <span class="small text-muted flex-shrink-0" style="font-size: 0.74rem;">
+                                    {{ notif.created_at|timesince }} ago
+                                </span>
+                            </div>
+                            <p class="small text-muted mb-2">{{ notif.message|truncatechars:110 }}</p>
+                            <div class="d-flex align-items-center gap-2">
+                                {% if notif.related_application %}
+                                    <a href="{% url 'candidate:application_detail' notif.related_application.pk %}" class="small fw-semibold text-decoration-none">
+                                        View Application
+                                    </a>
+                                {% elif notif.related_job %}
+                                    <a href="{% url 'candidate:job_detail' notif.related_job.slug %}" class="small fw-semibold text-decoration-none">
+                                        View Job
+                                    </a>
+                                {% endif %}
+                                {% if not notif.is_read %}
+                                    <form method="post" action="{% url 'candidate:notification_read' notif.pk %}" class="ms-auto">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                        <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none small">
+                                            Mark read
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4 my-auto">
+                    <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-bell"></i>
+                    </div>
+                    <h3 class="h6 mb-1">You are all caught up</h3>
+                    <p class="small text-muted mb-0">
+                        Notifications will appear here when you submit applications or receive status updates.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recommended Jobs Based on Candidate Skills -->
+<section class="tl-card p-4" data-tl-dash-card>
+    <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-0">Recommended Jobs for You</h2>
+            <p class="small text-muted mb-0">
+                {% if has_skill_matches %}
+                    Matched against your saved candidate skills.
+                {% elif has_candidate_skills %}
+                    No active roles currently match your listed skills.
+                {% else %}
+                    Add skills to your profile to receive tailored job matches.
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'candidate:jobs' %}" class="tl-text-link small">Browse all jobs</a>
+    </div>
+
+    {% if recommended_jobs %}
+        <div class="row g-3">
+            {% for job in recommended_jobs %}
+                <div class="col-md-6">
+                    {% include 'candidate/_job_card.html' with job=job %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4 border rounded-3 bg-light-subtle">
+            <div class="tl-empty-icon mx-auto mb-3" aria-hidden="true">
+                <i class="bi bi-stars"></i>
+            </div>
+            {% if not has_candidate_skills %}
+                <h3 class="h6 mb-1">Add your skills for tailored recommendations</h3>
+                <p class="small text-muted mb-3">
+                    We match active jobs using the real skills on your Talinkra profile.
+                </p>
+                <a href="{% url 'candidate:skills' %}" class="btn-tl btn-tl-primary btn-tl-sm">Add Skills</a>
+            {% else %}
+                <h3 class="h6 mb-1">No skill-matched openings right now</h3>
+                <p class="small text-muted mb-3">
+                    Explore all active opportunities across Talinkra while employers publish new roles.
+                </p>
+                <a href="{% url 'candidate:jobs' %}" class="btn-tl btn-tl-outline btn-tl-sm">Browse All Jobs</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

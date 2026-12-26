@@ -1,0 +1,94 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Reported Jobs — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Reported Jobs{% endblock %}
+{% block page_subheading %}Investigate suspicious, misleading, or inappropriate job postings.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <form method="get" action="{% url 'admin_dashboard:reports' %}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="id_rep_q" class="form-label tl-form-label">Search Reports</label>
+            <input type="text" id="id_rep_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="Job, company, reporter, or details...">
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label for="id_rep_stat" class="form-label tl-form-label">Status</label>
+            <select id="id_rep_stat" name="status" class="form-select tl-input">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="id_rep_reason" class="form-label tl-form-label">Reason</label>
+            <select id="id_rep_reason" name="reason" class="form-select tl-input">
+                <option value="">All Reasons</option>
+                {% for val, label in reason_choices %}
+                    <option value="{{ val }}" {% if selected_reason == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-tl btn-tl-primary flex-grow-1">Filter</button>
+            {% if has_filters %}
+                <a href="{% url 'admin_dashboard:reports' %}" class="btn-tl btn-tl-ghost">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+{% if reports %}
+    <div class="tl-card overflow-hidden mb-4" data-tl-dash-card>
+        <div class="table-responsive">
+            <table class="table tl-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Job &amp; Company</th>
+                        <th>Reporter</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Reported</th>
+                        <th class="text-end pe-4">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reports %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{% url 'admin_dashboard:report_detail' r.pk %}" class="fw-semibold text-decoration-none d-block">{{ r.job.title }}</a>
+                                <span class="small text-muted">{{ r.job.company.name }}</span>
+                            </td>
+                            <td class="small">{{ r.reporter.username }}</td>
+                            <td class="small">{{ r.get_reason_display }}</td>
+                            <td><span class="tl-status-badge tl-status--{{ r.status }}">{{ r.get_status_display }}</span></td>
+                            <td class="small text-muted">{{ r.created_at|date:"M j, Y" }}</td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'admin_dashboard:report_detail' r.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Review</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Reports pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No job reports found.</div>
+{% endif %}
+{% endblock %}

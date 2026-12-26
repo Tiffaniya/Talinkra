@@ -1,0 +1,269 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Admin Overview — Talinkra{% endblock %}
+{% block page_heading %}Platform Overview{% endblock %}
+{% block page_subheading %}Live database telemetry across users, companies, job approvals, applications, and trust reports.{% endblock %}
+
+{% block dashboard_content %}
+<!-- Primary KPI Grid -->
+<section class="row g-3 g-md-4 mb-4" aria-label="Platform key metrics">
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Total Users</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ stats.total_users }}">{{ stats.total_users }}</div>
+                <div class="small text-muted mt-1">{{ stats.total_candidates }} candidates &middot; {{ stats.total_employers }} employers</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--navy" aria-hidden="true">
+                <i class="bi bi-people-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Registered Companies</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ stats.total_companies }}">{{ stats.total_companies }}</div>
+                <div class="small text-muted mt-1">{{ stats.verified_companies }} verified &middot; {{ stats.pending_verifications }} pending</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--teal" aria-hidden="true">
+                <i class="bi bi-buildings-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Jobs &amp; Approvals</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ stats.total_jobs }}">{{ stats.total_jobs }}</div>
+                <div class="small text-muted mt-1">{{ stats.published_jobs }} live &middot; {{ stats.pending_job_approvals }} pending &middot; {{ stats.rejected_jobs }} rejected</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--blue" aria-hidden="true">
+                <i class="bi bi-briefcase-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-6 col-md-4 col-xl-3" data-tl-dash-card>
+        <div class="tl-kpi-card d-flex align-items-start justify-content-between gap-3">
+            <div>
+                <div class="small text-muted mb-1">Applications</div>
+                <div class="tl-kpi-value" data-tl-dash-count="{{ stats.total_applications }}">{{ stats.total_applications }}</div>
+                <div class="small text-muted mt-1">{{ stats.accepted_applications }} accepted / hired</div>
+            </div>
+            <div class="tl-kpi-icon tl-kpi-icon--teal" aria-hidden="true">
+                <i class="bi bi-patch-check-fill"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quick Action Queues -->
+<section class="row g-3 g-md-4 mb-4" aria-label="Moderation queues">
+    <div class="col-md-4" data-tl-dash-card>
+        <a href="{% url 'admin_dashboard:employer_verification' %}" class="tl-card tl-card--interactive p-4 d-flex align-items-center justify-content-between text-decoration-none h-100">
+            <div>
+                <div class="small text-muted fw-medium">Employer Verifications</div>
+                <div class="h4 mb-0 mt-1">{{ stats.pending_verifications }} Pending</div>
+            </div>
+            <span class="tl-kpi-icon tl-kpi-icon--amber"><i class="bi bi-building-check" aria-hidden="true"></i></span>
+        </a>
+    </div>
+    <div class="col-md-4" data-tl-dash-card>
+        <a href="{% url 'admin_dashboard:job_approvals' %}" class="tl-card tl-card--interactive p-4 d-flex align-items-center justify-content-between text-decoration-none h-100">
+            <div>
+                <div class="small text-muted fw-medium">Job Approvals Queue</div>
+                <div class="h4 mb-0 mt-1">{{ stats.pending_job_approvals }} Pending</div>
+            </div>
+            <span class="tl-kpi-icon tl-kpi-icon--blue"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+        </a>
+    </div>
+    <div class="col-md-4" data-tl-dash-card>
+        <a href="{% url 'admin_dashboard:reports' %}" class="tl-card tl-card--interactive p-4 d-flex align-items-center justify-content-between text-decoration-none h-100">
+            <div>
+                <div class="small text-muted fw-medium">Reported Jobs</div>
+                <div class="h4 mb-0 mt-1">{{ nav_open_reports }} Open</div>
+            </div>
+            <span class="tl-kpi-icon tl-kpi-icon--red"><i class="bi bi-flag-fill" aria-hidden="true"></i></span>
+        </a>
+    </div>
+</section>
+
+<!-- 4 Live Database Activity Feeds -->
+<div class="row g-4">
+    <!-- Recent Registrations -->
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Recent Registrations</h2>
+                <a href="{% url 'admin_dashboard:users' %}" class="tl-text-link small">All users</a>
+            </div>
+            {% if recent_registrations %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th class="text-end">Joined</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for u in recent_registrations %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin_dashboard:user_detail' u.pk %}" class="fw-semibold text-decoration-none d-block">
+                                            {{ u.get_full_name|default:u.username }}
+                                        </a>
+                                        <span class="small text-muted">{{ u.email|default:u.username }}</span>
+                                    </td>
+                                    <td class="small">
+                                        {% if u.is_superuser %}
+                                            <span class="tl-status-badge tl-status--interview">Superuser</span>
+                                        {% elif u.profile %}
+                                            <span class="tl-status-badge tl-status--applied">{{ u.profile.get_role_display }}</span>
+                                        {% else %}
+                                            <span class="tl-status-badge tl-status--draft">Standard</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end small text-muted">{{ u.date_joined|date:"M j, Y" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No registered users yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Job Postings -->
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Recent Job Postings</h2>
+                <a href="{% url 'admin_dashboard:jobs' %}" class="tl-text-link small">All jobs</a>
+            </div>
+            {% if recent_jobs %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Job</th>
+                                <th>Moderation</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for j in recent_jobs %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin_dashboard:job_detail' j.pk %}" class="fw-semibold text-decoration-none d-block">
+                                            {{ j.title }}
+                                        </a>
+                                        <span class="small text-muted">{{ j.company.name }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="tl-status-badge tl-status--{{ j.moderation_status }}">
+                                            {{ j.get_moderation_status_display }}
+                                        </span>
+                                    </td>
+                                    <td class="text-end">
+                                        <span class="tl-status-badge tl-status--{{ j.status }}">
+                                            {{ j.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No job postings recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Recent Applications</h2>
+                <a href="{% url 'admin_dashboard:analytics' %}" class="tl-text-link small">View trends</a>
+            </div>
+            {% if recent_applications %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Role</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                                <tr>
+                                    <td class="small fw-semibold">{{ app.applicant.get_full_name|default:app.applicant.username }}</td>
+                                    <td class="small text-muted">{{ app.job.title }} &middot; {{ app.job.company.name }}</td>
+                                    <td class="text-end">
+                                        <span class="tl-status-badge tl-status--{{ app.status }}">
+                                            {{ app.get_status_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No job applications submitted yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Reported Jobs -->
+    <div class="col-lg-6" data-tl-dash-card>
+        <div class="tl-card p-4 h-100">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Recent Reported Jobs</h2>
+                <a href="{% url 'admin_dashboard:reports' %}" class="tl-text-link small">All reports</a>
+            </div>
+            {% if recent_reports %}
+                <div class="table-responsive">
+                    <table class="table tl-table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Job</th>
+                                <th>Reason</th>
+                                <th class="text-end">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for r in recent_reports %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'admin_dashboard:report_detail' r.pk %}" class="fw-semibold text-decoration-none d-block">
+                                            {{ r.job.title }}
+                                        </a>
+                                        <span class="small text-muted">Reported by {{ r.reporter.username }}</span>
+                                    </td>
+                                    <td class="small">{{ r.get_reason_display }}</td>
+                                    <td class="text-end">
+                                        <span class="tl-status-badge tl-status--{{ r.status }}">{{ r.get_status_display }}</span>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No reported jobs at this time.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

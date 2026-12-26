@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+
+{% block title %}Employer Dashboard — Talinkra{% endblock %}
+{% block meta_description %}Manage your Talinkra employer workspace, company profile, and active job openings.{% endblock %}
+
+{% block content %}
+<section class="tl-section">
+    <div class="container">
+        <div class="tl-card p-4 p-md-5 mb-4">
+            <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+                <div>
+                    <span class="tl-eyebrow tl-eyebrow--teal mb-2">
+                        <span class="tl-eyebrow-dot" aria-hidden="true"></span>
+                        Employer Workspace
+                    </span>
+                    <h1 class="h2 mb-1">
+                        {{ profile.company_name|default:"Employer Dashboard" }}
+                    </h1>
+                    <p class="text-muted mb-0">
+                        Contact: <strong>{{ user.get_full_name|default:user.username }}</strong>
+                        ({{ user.email|default:user.username }})
+                    </p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    {% if company %}
+                        <a href="{% url 'employer_company:detail' %}" class="btn-tl btn-tl-primary">
+                            <i class="bi bi-building-gear" aria-hidden="true"></i>
+                            <span>Manage Company</span>
+                        </a>
+                        <a href="{% url 'employer_company:logo' %}" class="btn-tl btn-tl-outline">
+                            <i class="bi bi-image" aria-hidden="true"></i>
+                            <span>Company Logo</span>
+                        </a>
+                        <a href="{{ company.get_absolute_url }}" class="btn-tl btn-tl-outline">
+                            <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+                            <span>Public Profile</span>
+                        </a>
+                    {% else %}
+                        <a href="{% url 'employer_company:register' %}" class="btn-tl btn-tl-primary">
+                            <i class="bi bi-building-add" aria-hidden="true"></i>
+                            <span>Register Company</span>
+                        </a>
+                    {% endif %}
+                    <form method="post" action="{% url 'accounts:logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-tl btn-tl-outline">
+                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <div class="small text-muted mb-1">Organization</div>
+                    <div class="h5 mb-0">{{ profile.company_name|default:"Not specified" }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <div class="small text-muted mb-1">Published Jobs</div>
+                    <div class="h3 mb-0">{{ company_jobs.count }}</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tl-card p-4 h-100">
+                    <div class="small text-muted mb-1">Candidate Applications</div>
+                    <div class="h3 mb-0">{{ applications_count }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tl-card p-4">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h5 mb-0">Your Company Openings</h2>
+                <a href="{% url 'jobs:list' %}" class="tl-text-link small">Browse Job Directory</a>
+            </div>
+            {% if company_jobs %}
+                <div class="row g-3">
+                    {% for job in company_jobs %}
+                        <div class="col-md-6 col-lg-4">
+                            {% include 'components/job_card.html' with job=job %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted small mb-0">
+                    Your employer profile is active. Job listings created for {{ profile.company_name|default:"your organization" }} will appear here.
+                </p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

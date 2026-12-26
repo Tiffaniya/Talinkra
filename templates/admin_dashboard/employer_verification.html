@@ -1,0 +1,103 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Employer Verification — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Employer Verification Queue{% endblock %}
+{% block page_subheading %}Review submitted employer companies, request corrections, or verify/reject accounts.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+        <a href="{% url 'admin_dashboard:employer_verification' %}?status=actionable" class="btn-tl btn-tl-sm {% if selected_status == 'actionable' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">Actionable Queue</a>
+        {% for val, label in verification_statuses %}
+            <a href="{% url 'admin_dashboard:employer_verification' %}?status={{ val }}" class="btn-tl btn-tl-sm {% if selected_status == val %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">{{ label }}</a>
+        {% endfor %}
+        <a href="{% url 'admin_dashboard:employer_verification' %}?status=all" class="btn-tl btn-tl-sm {% if selected_status == 'all' %}btn-tl-primary{% else %}btn-tl-outline{% endif %}">All</a>
+    </div>
+    <form method="get" action="{% url 'admin_dashboard:employer_verification' %}" class="row g-2 align-items-end">
+        <input type="hidden" name="status" value="{{ selected_status }}">
+        <div class="col-md-9">
+            <input type="text" name="q" value="{{ query }}" class="form-control tl-input" placeholder="Search company name, owner email, or registration number...">
+        </div>
+        <div class="col-md-3 d-grid">
+            <button type="submit" class="btn-tl btn-tl-outline">Search Queue</button>
+        </div>
+    </form>
+</div>
+
+{% if companies %}
+    <div class="d-flex flex-column gap-3 mb-4">
+        {% for comp in companies %}
+            <div class="tl-card p-4" data-tl-dash-card>
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <span class="tl-status-badge tl-status--{{ comp.verification_status }}">{{ comp.get_verification_status_display }}</span>
+                            {% if comp.registration_number %}
+                                <span class="tl-badge tl-badge--neutral">Reg: {{ comp.registration_number }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 class="h5 mb-1">
+                            <a href="{% url 'admin_dashboard:company_detail' comp.pk %}" class="text-decoration-none">{{ comp.name }}</a>
+                        </h2>
+                        <p class="small text-muted mb-2">
+                            Owner: <strong>{% if comp.owner %}{{ comp.owner.get_full_name|default:comp.owner.username }} ({{ comp.owner.email }}){% else %}Unassigned{% endif %}</strong>
+                            &middot; {{ comp.industry|default:"No industry" }} &middot; {{ comp.location|default:"No location" }}
+                        </p>
+                        {% if comp.verification_document_url %}
+                            <div class="small mb-1">
+                                <a href="{{ comp.verification_document_url }}" target="_blank" rel="noopener">
+                                    <i class="bi bi-file-earmark-check me-1" aria-hidden="true"></i>Submitted Document Link
+                                </a>
+                            </div>
+                        {% endif %}
+                        {% if comp.verification_notes %}
+                            <div class="small text-muted">Last note: {{ comp.verification_notes }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-lg-6">
+                        <form method="post" action="{% url 'admin_dashboard:employer_verification_action' comp.pk %}" class="row g-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <div class="col-md-5">
+                                <select name="verification_status" class="form-select tl-input">
+                                    {% for val, label in verification_statuses %}
+                                        <option value="{{ val }}" {% if comp.verification_status == val %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <input type="text" name="verification_notes" value="{{ comp.verification_notes }}" class="form-control tl-input" placeholder="Admin notes / correction request">
+                            </div>
+                            <div class="col-md-8">
+                                <input type="text" name="rejection_reason" value="{{ comp.rejection_reason }}" class="form-control tl-input" placeholder="Rejection reason (required if Rejected)">
+                            </div>
+                            <div class="col-md-4 d-grid">
+                                <button type="submit" class="btn-tl btn-tl-primary btn-tl-sm">Update Status</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Employer verification pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No companies in this verification view.</div>
+{% endif %}
+{% endblock %}

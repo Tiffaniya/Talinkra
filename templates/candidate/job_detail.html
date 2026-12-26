@@ -1,0 +1,167 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}{{ job.title }} at {{ job.company.name }} — Talinkra{% endblock %}
+{% block page_heading %}{{ job.title }}{% endblock %}
+{% block page_subheading %}{{ job.company.name }} &middot; {{ job.location_display }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{% url 'candidate:jobs' %}" class="tl-text-link small d-inline-flex align-items-center gap-1">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Find Jobs</span>
+    </a>
+
+    <form method="post" action="{% url 'candidate:toggle_save_job' job.slug %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% url 'candidate:job_detail' job.slug %}">
+        {% if is_saved %}
+            <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm border-primary text-primary">
+                <i class="bi bi-bookmark-fill" aria-hidden="true"></i>
+                <span>Saved</span>
+            </button>
+        {% else %}
+            <button type="submit" class="btn-tl btn-tl-outline btn-tl-sm">
+                <i class="bi bi-bookmark" aria-hidden="true"></i>
+                <span>Save Job</span>
+            </button>
+        {% endif %}
+    </form>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex align-items-center gap-3 mb-3">
+                {% if job.company.logo %}
+                    <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="tl-logo-box tl-logo-box--img" width="52" height="52">
+                {% else %}
+                    <div class="tl-logo-box tl-logo-box--monogram" aria-hidden="true">{{ job.company.initials }}</div>
+                {% endif %}
+                <div>
+                    <h2 class="h4 mb-1">{{ job.title }}</h2>
+                    <div class="small text-muted">
+                        <strong>{{ job.company.name }}</strong> &middot; {{ job.location_display }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                {% if job.category %}
+                    <span class="tl-badge tl-badge--blue">{{ job.category.name }}</span>
+                {% endif %}
+                <span class="tl-badge tl-badge--neutral">{{ job.get_employment_type_display }}</span>
+                <span class="tl-badge tl-badge--neutral">{{ job.get_experience_level_display }}</span>
+                <span class="tl-badge {% if job.work_mode == 'remote' or job.is_remote %}tl-badge--teal{% else %}tl-badge--blue{% endif %}">
+                    {{ job.get_work_mode_display }}
+                </span>
+                {% if job.application_deadline %}
+                    <span class="tl-badge tl-badge--neutral">Deadline: {{ job.application_deadline|date:"M j, Y" }}</span>
+                {% endif %}
+                {% if job.salary_display %}
+                    <span class="tl-salary-pill ms-auto">{{ job.salary_display }}</span>
+                {% endif %}
+            </div>
+
+            <h3 class="h6 mb-2">Role Description</h3>
+            <div class="small text-body mb-4">{{ job.description|linebreaks }}</div>
+
+            {% if job.responsibilities %}
+                <h3 class="h6 mb-2">Responsibilities</h3>
+                <div class="small text-body mb-4">{{ job.responsibilities|linebreaks }}</div>
+            {% endif %}
+
+            {% if job.qualifications %}
+                <h3 class="h6 mb-2">Qualifications</h3>
+                <div class="small text-body mb-4">{{ job.qualifications|linebreaks }}</div>
+            {% endif %}
+
+            {% if job.skills_list %}
+                <h3 class="h6 mb-2">Required Skills</h3>
+                <div class="d-flex flex-wrap gap-2">
+                    {% for skill in job.skills_list %}
+                        <span class="tl-badge tl-badge--neutral">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Apply Panel -->
+    <div class="col-lg-5">
+        <div class="tl-card p-4" data-tl-form-enter>
+            {% if existing_application %}
+                <div class="text-center py-3">
+                    <div class="tl-kpi-icon tl-kpi-icon--teal mx-auto mb-3" aria-hidden="true">
+                        <i class="bi bi-check-circle-fill"></i>
+                    </div>
+                    <h2 class="h5 mb-2">Application Submitted</h2>
+                    <p class="small text-muted mb-3">
+                        You applied on {{ existing_application.created_at|date:"M j, Y" }}. Current status:
+                        <span class="tl-status-badge tl-status--{{ existing_application.status }} ms-1">
+                            {{ existing_application.get_status_display }}
+                        </span>
+                    </p>
+                    <a href="{% url 'candidate:application_detail' existing_application.pk %}" class="btn-tl btn-tl-primary w-100">
+                        View Application Details
+                    </a>
+                </div>
+            {% else %}
+                <h2 class="h5 mb-1">Apply for This Role</h2>
+                <p class="small text-muted mb-3">
+                    Submit your application directly to {{ job.company.name }}.
+                </p>
+
+                <form method="post" action="{% url 'candidate:job_apply' job.slug %}" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+                    {% if apply_form.non_field_errors %}
+                        <div class="alert alert-danger tl-form-alert mb-3">{{ apply_form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label tl-form-label">{{ apply_form.resume_choice.label }}</label>
+                        <div class="d-flex flex-column gap-2">
+                            {% for radio in apply_form.resume_choice %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label small" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        {% for error in apply_form.resume_choice.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3" data-tl-upload-resume-wrap>
+                        <label for="{{ apply_form.resume_file.id_for_label }}" class="form-label tl-form-label">
+                            {{ apply_form.resume_file.label }}
+                        </label>
+                        {{ apply_form.resume_file }}
+                        <div class="tl-form-help">{{ apply_form.resume_file.help_text }}</div>
+                        {% for error in apply_form.resume_file.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ apply_form.cover_letter.id_for_label }}" class="form-label tl-form-label">
+                            {{ apply_form.cover_letter.label }}
+                        </label>
+                        {{ apply_form.cover_letter }}
+                        {% for error in apply_form.cover_letter.errors %}
+                            <div class="tl-field-error">{{ error }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <button type="submit" class="btn-tl btn-tl-primary w-100">
+                        <i class="bi bi-send-check" aria-hidden="true"></i>
+                        <span>Submit Application</span>
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

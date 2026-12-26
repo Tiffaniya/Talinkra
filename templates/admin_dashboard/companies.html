@@ -1,0 +1,119 @@
+{% extends 'admin_dashboard/base_dashboard.html' %}
+
+{% block title %}Company Management — Admin Console — Talinkra{% endblock %}
+{% block page_heading %}Company Management{% endblock %}
+{% block page_subheading %}Inspect registered employers, verification status, and posted jobs.{% endblock %}
+
+{% block dashboard_content %}
+<div class="tl-card p-3 p-md-4 mb-4" data-tl-form-enter>
+    <form method="get" action="{% url 'admin_dashboard:companies' %}" class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label for="id_comp_q" class="form-label tl-form-label">Search Companies</label>
+            <input type="text" id="id_comp_q" name="q" value="{{ query }}" class="form-control tl-input" placeholder="Company, industry, location, or owner...">
+        </div>
+        <div class="col-sm-6 col-md-2">
+            <label for="id_comp_ver" class="form-label tl-form-label">Verified</label>
+            <select id="id_comp_ver" name="verified" class="form-select tl-input">
+                <option value="">All</option>
+                <option value="verified" {% if selected_verified == 'verified' %}selected{% endif %}>Verified Only</option>
+                <option value="unverified" {% if selected_verified == 'unverified' %}selected{% endif %}>Unverified Only</option>
+            </select>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <label for="id_comp_stat" class="form-label tl-form-label">Workflow Status</label>
+            <select id="id_comp_stat" name="verification_status" class="form-select tl-input">
+                <option value="">All Statuses</option>
+                {% for val, label in verification_statuses %}
+                    <option value="{{ val }}" {% if selected_status == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn-tl btn-tl-primary flex-grow-1">Filter</button>
+            {% if has_filters %}
+                <a href="{% url 'admin_dashboard:companies' %}" class="btn-tl btn-tl-ghost">Clear</a>
+            {% endif %}
+        </div>
+    </form>
+    <div class="small text-muted mt-3">Showing <strong>{{ total_results }}</strong> registered compan{{ total_results|pluralize:"y,ies" }}.</div>
+</div>
+
+{% if companies %}
+    <div class="tl-card overflow-hidden d-none d-lg-block mb-4" data-tl-dash-card>
+        <div class="table-responsive">
+            <table class="table tl-table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th class="ps-4">Company</th>
+                        <th>Owner</th>
+                        <th>Location &amp; Industry</th>
+                        <th>Jobs</th>
+                        <th>Verification</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comp in companies %}
+                        <tr>
+                            <td class="ps-4">
+                                <a href="{% url 'admin_dashboard:company_detail' comp.pk %}" class="fw-semibold text-decoration-none d-block">{{ comp.name }}</a>
+                                <span class="small text-muted">Created {{ comp.created_at|date:"M j, Y" }}</span>
+                            </td>
+                            <td class="small">
+                                {% if comp.owner %}
+                                    <a href="{% url 'admin_dashboard:user_detail' comp.owner.pk %}" class="text-decoration-none">{{ comp.owner.get_full_name|default:comp.owner.username }}</a>
+                                {% else %}
+                                    <span class="text-muted">Unassigned</span>
+                                {% endif %}
+                            </td>
+                            <td class="small text-muted">{{ comp.industry|default:"—" }} &middot; {{ comp.location|default:"—" }}</td>
+                            <td class="small fw-semibold">{{ comp.jobs_count }}</td>
+                            <td>
+                                <span class="tl-status-badge tl-status--{{ comp.verification_status }}">
+                                    {{ comp.get_verification_status_display }}
+                                </span>
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'admin_dashboard:company_detail' comp.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Manage &amp; Verify</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-lg-none d-flex flex-column gap-3 mb-4">
+        {% for comp in companies %}
+            <div class="tl-card p-3" data-tl-dash-card>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <a href="{% url 'admin_dashboard:company_detail' comp.pk %}" class="fw-semibold text-decoration-none">{{ comp.name }}</a>
+                        <div class="small text-muted">{{ comp.industry|default:"—" }} &middot; {{ comp.jobs_count }} jobs</div>
+                    </div>
+                    <span class="tl-status-badge tl-status--{{ comp.verification_status }}">{{ comp.get_verification_status_display }}</span>
+                </div>
+                <a href="{% url 'admin_dashboard:company_detail' comp.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">Manage &amp; Verify</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav aria-label="Companies pagination">
+            <ul class="pagination justify-content-center mb-0">
+                {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.previous_page_number }}">Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ num }}">{{ num }}</a></li>
+                {% endfor %}
+                {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?{% if pagination_query %}{{ pagination_query }}&{% endif %}page={{ page_obj.next_page_number }}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="tl-card p-5 text-center">No companies match your filters.</div>
+{% endif %}
+{% endblock %}

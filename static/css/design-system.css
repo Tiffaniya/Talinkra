@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Talinkra Design System v2.0
+   Unified SaaS typography (Fira Sans), brand palette, layered elevation,
+   selective glassmorphism, and micro-interaction primitives.
+   ========================================================================== */
+
+:root {
+    /* Brand Colors */
+    --tl-navy: #142B45;
+    --tl-navy-dark: #0D1E32;
+    --tl-navy-soft: rgba(20, 43, 69, 0.08);
+    --tl-blue: #246BFD;
+    --tl-blue-hover: #1A56DB;
+    --tl-blue-soft: rgba(36, 107, 253, 0.10);
+    --tl-teal: #19B78A;
+    --tl-teal-dark: #0E8A67;
+    --tl-teal-soft: rgba(25, 183, 138, 0.12);
+
+    /* Neutrals & Surfaces */
+    --tl-bg: #F4F7FB;
+    --tl-surface-subtle: #F8FAFC;
+    --tl-white: #FFFFFF;
+    --tl-text: #172033;
+    --tl-text-muted: #4E5D73;
+    --tl-text-subtle: #64748B;
+    --tl-border: #E2E8F0;
+    --tl-border-strong: #CBD5E1;
+
+    /* Semantic Statuses */
+    --tl-amber-soft: rgba(245, 158, 11, 0.13);
+    --tl-amber-text: #B45309;
+    --tl-red-soft: rgba(239, 68, 68, 0.11);
+    --tl-red-text: #B91C1C;
+
+    /* Typography — Unified Fira Sans */
+    --tl-font-heading: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --tl-font-body: 'Fira Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+    /* Layout & Radii */
+    --tl-radius-sm: 10px;
+    --tl-radius-md: 14px;
+    --tl-radius-lg: 18px;
+    --tl-radius-xl: 24px;
+    --tl-radius-pill: 9999px;
+
+    /* Layered SaaS Shadows */
+    --tl-shadow-xs: 0 1px 2px rgba(20, 43, 69, 0.05);
+    --tl-shadow-sm: 0 2px 6px -1px rgba(20, 43, 69, 0.05), 0 6px 18px -4px rgba(20, 43, 69, 0.06);
+    --tl-shadow-md: 0 10px 30px -8px rgba(20, 43, 69, 0.10), 0 4px 12px -4px rgba(20, 43, 69, 0.05);
+    --tl-shadow-lg: 0 24px 48px -12px rgba(20, 43, 69, 0.15);
+    --tl-shadow-3d: 0 18px 36px -12px rgba(20, 43, 69, 0.14), 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+
+    /* Motion */
+    --tl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --tl-transition: 0.22s var(--tl-ease);
+}
+
+/* Base Document Defaults */
+html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+}
+
+body {
+    font-family: var(--tl-font-body);
+    font-weight: 400;
+    background-color: var(--tl-bg);
+    color: var(--tl-text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+h1, h2, h3, h4, h5, h6,
+.tl-heading {
+    font-family: var(--tl-font-heading);
+    color: var(--tl-navy);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}
+
+a {
+    color: var(--tl-blue);
+    transition: color var(--tl-transition);
+}
+
+a:hover {
+    color: var(--tl-blue-hover);
+}
+
+/* Accessible Focus Ring */
+:focus-visible {
+    outline: 2px solid var(--tl-blue);
+    outline-offset: 2px;
+}
+
+/* Skip Link */
+.tl-skip-link {
+    position: absolute;
+    top: -100px;
+    left: 1rem;
+    z-index: 2000;
+    background: var(--tl-navy);
+    color: var(--tl-white);
+    padding: 0.65rem 1.1rem;
+    border-radius: var(--tl-radius-sm);
+    font-weight: 600;
+    text-decoration: none;
+    transition: top 0.15s ease;
+}
+
+.tl-skip-link:focus {
+    top: 1rem;
+    color: var(--tl-white);
+}
+
+/* Eyebrow Badge */
+.tl-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0.85rem;
+    border-radius: var(--tl-radius-pill);
+    background-color: var(--tl-blue-soft);
+    color: var(--tl-blue);
+    font-family: var(--tl-font-heading);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+}
+
+.tl-eyebrow--teal {
+    background-color: var(--tl-teal-soft);
+    color: var(--tl-teal-dark);
+}
+
+.tl-eyebrow--navy {
+    background-color: var(--tl-navy-soft);
+    color: var(--tl-navy);
+}
+
+.tl-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--tl-teal);
+    display: inline-block;
+    box-shadow: 0 0 0 3px rgba(25, 183, 138, 0.22);
+}
+
+/* Talinkra Buttons */
+.btn-tl {
+    font-family: var(--tl-font-heading);
+    font-weight: 600;
+    font-size: 0.925rem;
+    padding: 0.62rem 1.2rem;
+    border-radius: var(--tl-radius-sm);
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    text-decoration: none;
+    cursor: pointer;
+    line-height: 1.3;
+    transition: transform var(--tl-transition),
+                background-color var(--tl-transition),
+                border-color var(--tl-transition),
+                box-shadow var(--tl-transition),
+                color var(--tl-transition);
+}
+
+.btn-tl:active {
+    transform: translateY(0) scale(0.99);
+}
+
+.btn-tl-primary {
+    background: linear-gradient(180deg, #2D74FF 0%, var(--tl-blue) 100%);
+    color: var(--tl-white);
+    box-shadow: 0 6px 16px -4px rgba(36, 107, 253, 0.42), 0 1px 0 rgba(255, 255, 255, 0.2) inset;
+}
+
+.btn-tl-primary:hover,
+.btn-tl-primary:focus-visible {
+    background: linear-gradient(180deg, var(--tl-blue) 0%, var(--tl-blue-hover) 100%);
+    color: var(--tl-white);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 22px -6px rgba(36, 107, 253, 0.52);
+}
+
+.btn-tl-teal {
+    background-color: var(--tl-teal);
+    color: var(--tl-white);
+    box-shadow: 0 6px 16px -4px rgba(25, 183, 138, 0.35);
+}
+
+.btn-tl-teal:hover,
+.btn-tl-teal:focus-visible {
+    background-color: var(--tl-teal-dark);
+    color: var(--tl-white);
+    transform: translateY(-1px);
+}
+
+.btn-tl-navy {
+    background-color: var(--tl-navy);
+    color: var(--tl-white);
+    box-shadow: 0 6px 16px -4px rgba(20, 43, 69, 0.28);
+}
+
+.btn-tl-navy:hover,
+.btn-tl-navy:focus-visible {
+    background-color: var(--tl-navy-dark);
+    color: var(--tl-white);
+    transform: translateY(-1px);
+}
+
+.btn-tl-outline {
+    background-color: var(--tl-white);
+    color: var(--tl-navy);
+    border-color: var(--tl-border);
+    box-shadow: var(--tl-shadow-xs);
+}
+
+.btn-tl-outline:hover,
+.btn-tl-outline:focus-visible {
+    background-color: var(--tl-surface-subtle);
+    color: var(--tl-navy);
+    border-color: var(--tl-border-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--tl-shadow-sm);
+}
+
+.btn-tl-ghost {
+    background-color: transparent;
+    color: var(--tl-navy);
+}
+
+.btn-tl-ghost:hover,
+.btn-tl-ghost:focus-visible {
+    background-color: rgba(20, 43, 69, 0.06);
+    color: var(--tl-navy);
+}
+
+.btn-tl-danger {
+    background-color: #DC2626;
+    color: var(--tl-white);
+}
+
+.btn-tl-danger:hover,
+.btn-tl-danger:focus-visible {
+    background-color: #B91C1C;
+    color: var(--tl-white);
+    transform: translateY(-1px);
+}
+
+/* Surfaces, Glass & 3D Depth Cards */
+.tl-card {
+    background-color: var(--tl-white);
+    border: 1px solid var(--tl-border);
+    border-radius: var(--tl-radius-lg);
+    box-shadow: var(--tl-shadow-sm);
+    transition: transform var(--tl-transition),
+                box-shadow var(--tl-transition),
+                border-color var(--tl-transition);
+}
+
+.tl-card--interactive {
+    will-change: transform;
+}
+
+.tl-card--interactive:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--tl-shadow-3d);
+    border-color: rgba(36, 107, 253, 0.34);
+}
+
+.tl-glass-panel {
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: var(--tl-shadow-md);
+}
+
+[data-tl-tilt] {
+    transform-style: preserve-3d;
+    transition: transform 0.18s ease-out, box-shadow var(--tl-transition), border-color var(--tl-transition);
+}
+
+/* Subtle Loading Skeleton Utility */
+.tl-skeleton {
+    position: relative;
+    overflow: hidden;
+    background-color: #E8EEF5;
+    border-radius: var(--tl-radius-sm);
+}
+
+.tl-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+    animation: tl-shimmer 1.6s infinite;
+}
+
+@keyframes tl-shimmer {
+    100% { transform: translateX(100%); }
+}
+
+.tl-section {
+    padding-block: 4.5rem;
+}
+
+.tl-section-subtitle {
+    color: var(--tl-text-muted);
+    font-size: 1.05rem;
+    max-width: 640px;
+}
+
+/* Smooth Bootstrap Dropdown Transitions */
+.dropdown-menu {
+    transition: opacity 0.18s var(--tl-ease), transform 0.18s var(--tl-ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .btn-tl,
+    .tl-card,
+    a,
+    [data-tl-tilt],
+    .dropdown-menu {
+        transition: none !important;
+    }
+
+    .tl-skeleton::after {
+        animation: none;
+    }
+
+    .btn-tl-primary:hover,
+    .btn-tl-teal:hover,
+    .btn-tl-navy:hover,
+    .btn-tl-outline:hover,
+    .btn-tl-danger:hover,
+    .tl-card--interactive:hover {
+        transform: none;
+    }
+}

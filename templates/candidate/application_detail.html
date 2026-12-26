@@ -1,0 +1,147 @@
+{% extends 'candidate/base_dashboard.html' %}
+
+{% block title %}Application Details — {{ application.job.title }} — Talinkra{% endblock %}
+{% block page_heading %}Application Details{% endblock %}
+{% block page_subheading %}{{ application.job.title }} at {{ application.job.company.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <a href="{% url 'candidate:applications' %}" class="tl-text-link small d-inline-flex align-items-center gap-1 text-decoration-none">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i>
+        <span>Back to Applications</span>
+    </a>
+
+    {% if application.can_withdraw %}
+        <a href="{% url 'candidate:application_withdraw' application.pk %}" class="btn-tl btn-tl-outline btn-tl-sm text-danger">
+            <i class="bi bi-x-circle" aria-hidden="true"></i>
+            <span>Withdraw Application</span>
+        </a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    {% if application.job.company.logo %}
+                        <img src="{{ application.job.company.logo.url }}" alt="{{ application.job.company.name }}" class="tl-logo-box tl-logo-box--img" width="52" height="52">
+                    {% else %}
+                        <div class="tl-logo-box tl-logo-box--navy tl-logo-box--monogram" aria-hidden="true">{{ application.job.company.initials }}</div>
+                    {% endif %}
+                    <div>
+                        <h2 class="h4 mb-1">{{ application.job.title }}</h2>
+                        <div class="small text-muted">
+                            <strong>{{ application.job.company.name }}</strong> &middot; {{ application.job.location_display }}
+                            &middot; {{ application.job.get_employment_type_display }}
+                        </div>
+                        <div class="small text-muted mt-1">
+                            Submitted on {{ application.created_at|date:"M j, Y, g:i A" }}
+                            {% if application.withdrawn_at %}
+                                &middot; Withdrawn on {{ application.withdrawn_at|date:"M j, Y, g:i A" }}
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <span class="tl-status-badge tl-status--{{ application.status }}">
+                    {{ application.get_status_display }}
+                </span>
+            </div>
+
+            <div class="mb-4">
+                <h3 class="h6 mb-2">Submitted Resume</h3>
+                {% if application.resume %}
+                    <div class="p-3 rounded-3 border bg-light-subtle d-flex flex-wrap align-items-center justify-content-between gap-2">
+                        <div class="d-flex align-items-center gap-2 min-w-0">
+                            <i class="bi bi-file-earmark-pdf-fill text-primary fs-4" aria-hidden="true"></i>
+                            <span class="small fw-semibold text-truncate">
+                                {{ application.resume_original_name|default:"Submitted_Resume.pdf" }}
+                            </span>
+                        </div>
+                        <a href="{% url 'candidate:application_resume' application.pk %}" class="btn-tl btn-tl-outline btn-tl-sm">
+                            <i class="bi bi-download" aria-hidden="true"></i>
+                            <span>Download PDF</span>
+                        </a>
+                    </div>
+                {% else %}
+                    <p class="small text-muted mb-0">No PDF resume was attached to this application.</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3 class="h6 mb-2">Cover Letter</h3>
+                {% if application.cover_letter %}
+                    <div class="p-3 rounded-3 border bg-light-subtle small">
+                        {{ application.cover_letter|linebreaks }}
+                    </div>
+                {% else %}
+                    <p class="small text-muted mb-0">No cover letter was included with this application.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h6 mb-2">Status &amp; Actions</h2>
+            <p class="small text-muted mb-3">
+                Hiring statuses are updated only by {{ application.job.company.name }}.
+            </p>
+            <div class="small text-muted mb-3">
+                Last updated: <strong>{{ application.updated_at|date:"M j, Y, g:i A" }}</strong>
+            </div>
+            <div class="d-grid gap-2">
+                {% if application.status != 'withdrawn' %}
+                    <a href="{% url 'candidate:application_message' application.pk %}" class="btn-tl btn-tl-primary">
+                        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                        <span>Message Employer</span>
+                    </a>
+                {% endif %}
+                {% if application.job.is_open_for_applications %}
+                    <a href="{{ application.job.get_absolute_url }}" class="btn-tl btn-tl-outline">
+                        View Job Listing
+                    </a>
+                {% endif %}
+                {% if application.can_withdraw %}
+                    <a href="{% url 'candidate:application_withdraw' application.pk %}" class="btn-tl btn-tl-outline text-danger">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i>
+                        <span>Withdraw Application</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="tl-card p-4" data-tl-dash-card>
+            <h2 class="h6 mb-3">Application Status History</h2>
+            {% if status_history %}
+                <div class="d-flex flex-column gap-3">
+                    {% for item in status_history %}
+                        <div class="pb-2 border-bottom">
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <span class="tl-status-badge tl-status--{{ item.new_status }}">
+                                    {{ item.get_new_status_display }}
+                                </span>
+                                <span class="small text-muted" style="font-size: 0.74rem;">
+                                    {{ item.created_at|date:"M j, Y, g:i A" }}
+                                </span>
+                            </div>
+                            <div class="small text-muted">
+                                {% if item.previous_status %}
+                                    Changed from {{ item.get_previous_status_display }}
+                                {% else %}
+                                    Application submitted
+                                {% endif %}
+                            </div>
+                            {% if item.note %}
+                                <div class="small text-body mt-1">{{ item.note }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="small text-muted mb-0">No status updates yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
